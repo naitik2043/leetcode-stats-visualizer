@@ -28,13 +28,38 @@ test("public pages do not overflow the viewport at common phone, tablet and desk
     await page.evaluate(() => document.fonts.ready);
     for (const width of VIEWPORT_WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
-      const dimensions = await page.evaluate(() => ({
-        viewport: document.documentElement.clientWidth,
-        document: document.documentElement.scrollWidth
-      }));
+      const dimensions = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth;
+        const offenders = [...document.body.querySelectorAll("*")]
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              selector: element.tagName.toLowerCase() +
+                (element.id ? "#" + element.id : "") +
+                (typeof element.className === "string" && element.className.trim()
+                  ? "." + element.className.trim().split(/\\s+/).slice(0, 3).join(".")
+                  : ""),
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+              overflowX: style.overflowX,
+              position: style.position
+            };
+          })
+          .filter((item) => item.right > viewport + 1 || item.left < -1 || item.scrollWidth > item.clientWidth + 1)
+          .slice(0, 20);
+        return {
+          viewport,
+          document: document.documentElement.scrollWidth,
+          offenders
+        };
+      });
       expect(
         dimensions.document,
-        route + " overflows at " + width + "px"
+        route + " overflows at " + width + "px: " + JSON.stringify(dimensions.offenders)
       ).toBeLessThanOrEqual(dimensions.viewport + 1);
     }
   }

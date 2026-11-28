@@ -124,14 +124,14 @@ body{font-family:var(--page-font)}
   --page-panel: #ffffff;
   --page-line: rgba(43, 61, 37, .14);
   --page-text: #182319;
-  --page-muted: #647262;
-  --page-accent: #668d2e;
+  --page-muted: #53614f;
+  --page-accent: #41651d;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --surface-inset: #eff3e9;
   --surface-input: #ffffff;
   --copy-muted: #586657;
-  --copy-soft: #687665;
+  --copy-soft: #53614f;
   --copy-strong: #253326;
   --control-border: #d5dfce;
   --field-text: #1d2a1e;
