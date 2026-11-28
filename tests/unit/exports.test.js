@@ -59,6 +59,6 @@ test("serializes CSV safely and includes every workspace record type", () => {
   assert.match(csv, /"revision","r-1"/);
   assert.match(csv, /"roadmap","m-1"/);
   assert.match(csv, /"'+cmd/);
-  assert.ok(csv.endsWith("\\r\\n"));
+  assert.ok(csv.endsWith(String.fromCharCode(13, 10)));
   assert.equal(csvCell('Hello, "LeetMetric"'), '"Hello, ""LeetMetric"""');
 });

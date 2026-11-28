@@ -82,7 +82,8 @@ function csvText(value) {
 }
 function csvCell(value) {
   let text = csvText(value);
-  if (/^[\\s]*[=+@-]/.test(text)) text = "'" + text;
+  const firstNonWhitespace = text.trimStart()[0];
+  if (["=", "+", "-", "@"].includes(firstNonWhitespace)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function csvRow(values) { return values.map(csvCell).join(","); }
@@ -124,7 +125,7 @@ function buildWorkspaceCsv(data = {}) {
       { plan: item.plan, progress: item.progress, version: item.version }
     ]));
   }
-  return rows.join("\\r\\n") + "\\r\\n";
+  return rows.join(String.fromCharCode(13, 10)) + String.fromCharCode(13, 10);
 }
 
 module.exports = {
