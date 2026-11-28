@@ -5,6 +5,7 @@ const {
   normalizeLeetCodeProfile
 } = require("../../server/leetcode");
 const { cacheMetadata } = require("../../server/cache-policy");
+const { rateLimitShared } = require("../../server/auth");
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const STALE_TTL_MS = 60 * 60 * 1000;
@@ -111,6 +112,7 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed." });
   }
+  if (!await rateLimitShared(req, res, "public-leetcode-lookup", 120, 60 * 60 * 1000)) return;
 
   const routeUsername = Array.isArray(req.query && req.query.username)
     ? req.query.username[0]

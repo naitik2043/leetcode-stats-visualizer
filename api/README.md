@@ -6,8 +6,8 @@ LeetMetric uses Node.js serverless handlers in `api/`. Authenticated workspace r
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/leetcode/:username` | Fetch and normalize a public LeetCode profile. Includes cache freshness metadata and may serve a clearly labelled cached snapshot for up to 60 minutes during transient upstream failures. |
-| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Providers are allowlisted; handles are validated; upstream requests have timeouts, bounded per-instance caching and in-flight deduplication. |
+| GET | `/api/leetcode/:username` | Fetch and normalize a public LeetCode profile. Limited to 120 requests per hour per source bucket. Includes cache freshness metadata and may serve a clearly labelled cached snapshot for up to 60 minutes during transient upstream failures. |
+| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, bounded per-instance caching and in-flight deduplication. |
 | POST | `/api/contact` | Validate and store a contact request. |
 
 Public profile lookups do not require a LeetMetric account. LeetMetric does not request LeetCode passwords, session cookies or access tokens.
@@ -72,7 +72,7 @@ The optional GitHub Actions uptime monitor checks the deployed `/api/health` URL
 
 Account routes return a service-unavailable response when required database or authentication configuration is missing. They do not create fake accounts or claim that an email was sent when email delivery is not configured.
 
-When both Upstash variables are present, state-changing API limits use an atomic Redis script shared across serverless instances. If either setting is missing or Redis is unavailable, the bounded in-memory fallback applies per function instance; that fallback is not globally distributed.
+When both Upstash variables are present, public profile lookups and workspace/auth/contact routes that use the shared limiter use an atomic Redis script across serverless instances. If either setting is missing or Redis is unavailable, those routes fall back to a bounded in-memory limiter per function instance; that fallback is not globally distributed. The Paste Vault launch route currently uses its separate process-local limiter.
 
 ## Security controls
 

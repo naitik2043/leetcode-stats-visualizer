@@ -1,4 +1,5 @@
 const { loadDeveloperProfile, PlatformError } = require("../../../server/developer-platforms");
+const { rateLimitShared } = require("../../../server/auth");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=60");
@@ -7,6 +8,7 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed." });
   }
+  if (!await rateLimitShared(req, res, "public-developer-lookup", 120, 60 * 60 * 1000)) return;
 
   const platform = String(req.query && req.query.platform || "").toLowerCase();
   const username = String(req.query && req.query.username || "").trim();

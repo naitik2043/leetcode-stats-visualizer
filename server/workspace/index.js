@@ -24,6 +24,7 @@ const {
   USERNAME_PATTERN
 } = require("../analytics");
 const { calculateGoalProgress } = require("../analytics");
+const { upsertDailySnapshot } = require("../snapshots");
 const {
   normalizeRevisionCreate,
   normalizeRevisionUpdate
@@ -386,20 +387,7 @@ async function handleSnapshots(req, res) {
       }
     };
 
-    let snapshot;
-    try {
-      snapshot = await ProfileSnapshot.findOneAndUpdate(filter, update, {
-        new: true,
-        upsert: true,
-        runValidators: true,
-        setDefaultsOnInsert: true
-      }).lean();
-    } catch (error) {
-      // Resolve concurrent requests racing against the unique daily snapshot index.      if (error.code !== 11000) throw error;
-      snapshot = await ProfileSnapshot.findOneAndUpdate(filter, { $set: update.$set }, {
-        new: true,        runValidators: true
-      }).lean();
-    }
+    const snapshot = await upsertDailySnapshot(ProfileSnapshot, filter, update);
 
     return json(res, 200, {
       message: "Today's progress snapshot has been saved.",
