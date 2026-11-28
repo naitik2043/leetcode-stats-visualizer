@@ -42,7 +42,8 @@ LeetMetric is an independent LeetCode analytics and learning workspace. It turns
 - Shareable comparison URL and CSV export.
 - Private daily profile snapshots, historical trend and 180-day retention.
 - Account-synchronized 7/30/90-day roadmaps with owner-scoped CRUD, saved weekly completion state, and version tracking.
-- A private JSON account-data export covering snapshots, goals, revisions, roadmaps and Code Vault snippets.
+- A private single-file JSON account export covering snapshots, goals, revisions, roadmaps and Code Vault snippets, with explicit size limits.
+- A portable CSV workspace export for account, snapshot, goal, revision and roadmap records; Code Vault source snippets are available separately as owner-scoped, cursor-paginated JSON chunks capped at 2 MB each.
 - Transaction-backed account deletion followed by a record-count verification receipt.
 - 7-day and 30-day personal goals measured against saved snapshot baselines.
 - Private DSA revision queue and mistake journal.
@@ -225,7 +226,7 @@ Never commit .env, MongoDB credentials, API keys or production secrets.
 | POST | /api/auth/reset-password | Apply single-use password reset |
 | GET / POST | /api/user/profile | Read or save preferred LeetCode username |
 | DELETE | /api/user/account | Delete account and owned workspace data with a verification receipt |
-| GET | /api/user/export | Export private account data as JSON |
+| GET | /api/user/export | Download private account JSON; add `?format=csv` for workspace CSV or `?section=codeVault&limit=10&cursor=...` for a Code Vault JSON page |
 | GET / POST | /api/roadmaps | List or create account-synchronized DSA roadmaps |
 | PATCH / DELETE | /api/roadmaps/:id | Update progress/title or delete an owned roadmap |
 | GET / POST | /api/analytics/snapshots | Read or save daily snapshots |
@@ -248,20 +249,20 @@ Run syntax, unit and static page-contract checks:
 npm run check
 ~~~
 
-Run real Chromium browser smoke tests (navigation/theme, static code review and roadmap generation/fallback):
+Run Chromium browser, WCAG accessibility and responsive viewport tests:
 
 ~~~bash
 npx playwright install chromium
 npm run test:e2e
 ~~~
 
-The command performs JavaScript syntax checks, static HTML/asset contract checks and runs Node's built-in unit test suite. GitHub Actions uses Node.js 24 and runs these checks on pushes to main and feature branches and on pull requests targeting main. The workflow then installs Chromium and runs three Playwright smoke journeys: homepage navigation/theme persistence, browser-only code analysis, and roadmap generation with stale-data and local-save fallback handling. These E2E tests mock public/API responses and do not require production credentials or a database. The green badge above reflects the latest `quality.yml` workflow on `main`; it is separate from Vercel deployment status.
+The command performs JavaScript syntax checks, static HTML/asset contract checks and runs Node's built-in unit test suite. GitHub Actions uses Node.js 24 and runs these checks on pushes to main and feature branches and on pull requests targeting main. A separate CI job starts an ephemeral MongoDB 7 replica set and runs transaction, owner-isolation, concurrent daily-snapshot and optimistic-concurrency integration tests. The Chromium browser suite checks homepage navigation/theme, static code analysis, stale-roadmap fallback, authenticated dashboard export controls and roadmap cloud-sync conflicts. API responses are mocked in Playwright; the MongoDB integration job uses a real temporary database service, not production data.
 
-Before production growth, add database-backed integration tests, broader authenticated end-to-end coverage, automated accessibility scans and visual regression checks. An hourly GitHub Actions uptime monitor is included; set the `LEETMETRIC_HEALTHCHECK_URL` Actions secret after the health endpoint is deployed. Optionally set `OPS_ALERT_WEBHOOK_URL` to receive failure notifications. The current browser suite is a focused smoke suite rather than full user-journey coverage. Public profile lookups and workspace/auth/contact routes use bounded IP-based rate limits. Without Upstash credentials, the limiter is scoped to each serverless instance. When both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are configured, these shared rate-limit buckets use an atomic Redis Lua script across instances. If Redis is temporarily unavailable, the application logs a sanitized fallback event and uses its local limiter; that degraded mode is not globally distributed. The Paste Vault launch route currently uses its separate process-local limiter.
+CI also runs `npm run test:integration` against an ephemeral MongoDB replica set. It exercises account-data transaction cleanup, owner isolation, concurrent daily-snapshot upserts and roadmap compare-and-set updates. Playwright mocks API responses for authenticated dashboard export journeys and roadmap conflict handling; these tests do not sign in to or mutate a live production account. `axe-core` checks WCAG 2.1 A/AA rules on the homepage, features, roadmap and Code Review Lab, while responsive tests check horizontal overflow at 360, 390, 768, 1024 and 1440 pixels. Screenshot-based visual regression remains planned. An hourly GitHub Actions uptime monitor is included; set the `LEETMETRIC_HEALTHCHECK_URL` Actions secret after the health endpoint is deployed. Optionally set `OPS_ALERT_WEBHOOK_URL` to receive failure notifications. Public profile lookups and workspace/auth/contact routes use bounded IP-based rate limits. Without Upstash credentials, the limiter is scoped to each serverless instance. When both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are configured, these shared rate-limit buckets use an atomic Redis Lua script across instances. If Redis is temporarily unavailable, the application logs a sanitized fallback event and uses its local limiter; that degraded mode is not globally distributed. The Paste Vault launch route currently uses its separate process-local limiter.
 
 ## Roadmap
 
-The maintained implementation roadmap lives in docs/PRODUCT-ROADMAP.md. Remaining planned items include broader authenticated browser journeys, automated accessibility/visual regression coverage, richer operations dashboards, an optional server-side AI study coach, isolated code execution, additional platform integrations and any future frontend migration. These are not represented as shipped features.
+The maintained implementation roadmap lives in docs/PRODUCT-ROADMAP.md. Remaining planned items include screenshot-based visual regression, shared Redis profile caching, richer operational metrics dashboards, an optional server-side AI study coach, isolated code execution, additional platform integrations and any future frontend migration. These are not represented as shipped features.
 
 ## Security and privacy
 

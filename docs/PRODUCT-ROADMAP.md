@@ -49,6 +49,10 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Conservative next-milestone pace estimate, shown only with at least 7 days of positive net change in saved snapshots.
 - [x] Light/dark theme, responsive layouts, public feature index and product documentation.
 - [x] GitHub Actions syntax, unit-test, static page-contract and Playwright browser smoke-test workflow.
+- [x] MongoDB replica-set integration CI for account deletion transactions, owner isolation, concurrent daily snapshot upserts and roadmap optimistic concurrency.
+- [x] Account export alternatives: formula-safe workspace CSV and cursor-paginated Code Vault JSON chunks with a 2 MB page ceiling.
+- [x] Authenticated dashboard E2E for account JSON, CSV and Code Vault chunk downloads, plus roadmap cloud-sync conflict E2E.
+- [x] Automated axe-core WCAG 2.1 A/AA scans and mobile/tablet/desktop horizontal-overflow checks on core public pages.
 
 ## Known limitations
 
@@ -75,10 +79,11 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Persist generated roadmaps and completion data to authenticated accounts, with owner-scoped CRUD and version increments.
 - [x] Add optional user-recorded attempts-before-acceptance and time-spent fields to private revision entries, with owner-scoped validation and privacy controls.
 - [x] Add a private account JSON export for the main workspace data and post-deletion record-count verification.
-- [ ] Add chunked/bulk exports for very large Code Vault libraries and a portable CSV workspace export.
+- [x] Add chunked exports for large Code Vault libraries and a portable CSV workspace export; each Code Vault page is owner-scoped and capped at 2 MB.
 - [x] Add Playwright Chromium smoke tests for global navigation/theme, browser-only code analysis and roadmap generation/local fallback.
-- [ ] Expand browser coverage to authenticated dashboard flows, account export and roadmap cloud-sync conflict handling.
-- [ ] Add automated WCAG accessibility scans and visual regression coverage.
+- [x] Expand browser coverage to authenticated dashboard export flows and roadmap cloud-sync conflict handling using mocked API responses; live production account mutation remains outside this browser suite.
+- [x] Add automated WCAG 2.1 A/AA accessibility scans and responsive viewport-overflow checks for 360px, 390px, 768px, 1024px and 1440px.
+- [ ] Add screenshot-based visual regression coverage with reviewed per-browser baselines.
 - [x] Add a no-store database health endpoint and structured, allowlisted operational events that exclude account data and secrets.
 - [x] Add an hourly, opt-in GitHub Actions health monitor with optional webhook alerts.
 - [ ] Add broader operational dashboards, historical latency/error metrics and alert acknowledgement workflows.

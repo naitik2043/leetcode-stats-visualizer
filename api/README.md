@@ -33,7 +33,7 @@ All routes below require a valid LeetMetric session unless noted otherwise.
 |---|---|---|
 | GET / POST | `/api/user/profile` | Read or update the account's preferred LeetCode username. |
 | DELETE | `/api/user/account` | Permanently delete the account and its owned snapshots, goals, revisions, Code Vault items, integration tickets and saved roadmaps. Requires the exact `DELETE` confirmation, account email and current password. The transaction is followed by a record-count verification receipt. |
-| GET | `/api/user/export` | Download a private JSON export of the account profile, snapshots, goals, revisions, roadmaps and owned Code Vault snippets. Sensitive authentication material and integration launch tickets are excluded. |
+| GET | `/api/user/export` | Download a private JSON export of the account profile, snapshots, goals, revisions, roadmaps and owned Code Vault snippets. Supports a CSV workspace format and paginated Code Vault JSON pages through query options. Sensitive authentication material and integration launch tickets are excluded. |
 | GET / POST | `/api/analytics/snapshots` | Read private history or upsert today's snapshot for the account's saved profile. History is limited to 180 daily records. |
 | GET / POST | `/api/goals` | List goals or create a 7-day / 30-day goal from the latest saved snapshot baseline. |
 | DELETE | `/api/goals/:id` | Delete a goal owned by the signed-in account. |
@@ -42,7 +42,13 @@ All routes below require a valid LeetMetric session unless noted otherwise.
 | GET / POST | `/api/roadmaps` | List or save account-synchronized 7/30/90-day roadmaps for the saved LeetCode username. |
 | PATCH / DELETE | `/api/roadmaps/:id` | Update title/progress with optimistic version checks, or delete an owned roadmap. |
 
-The JSON account export is intentionally bounded to a maximum of 200 Code Vault snippets, 3 MB of snippet content and a 4 MB serialized response. Large-library bulk/chunked export is not currently implemented. The export endpoint is rate-limited to three requests per hour per source bucket.
+The single-file JSON account export remains intentionally bounded to a maximum of 200 Code Vault snippets, 3 MB of snippet content and a 4 MB serialized response. Use these alternatives for larger workspaces:
+
+- `GET /api/user/export?format=csv` downloads account details and workspace rows for snapshots (up to 180), goals (up to 100), revisions (up to 100) and roadmaps (up to 20). Code Vault snippet bodies are excluded from this CSV and are exported separately.
+- `GET /api/user/export?section=codeVault&limit=10` downloads an owner-scoped Code Vault JSON page. The page size defaults to 10 and accepts 1–50 items. Each response is capped at 2 MB and includes `pagination.hasMore` and `pagination.nextCursor`; pass the cursor unchanged to fetch the next page. Queries use the authenticated owner's `userId` and stable `_id` ordering.
+- A single snippet whose serialized record exceeds the per-page byte ceiling returns HTTP 413 with an explanation rather than silently skipping its content.
+
+Export throttles are separate: JSON account export is limited to 3 requests/hour, CSV to 10 requests/hour and Code Vault pages to 60 requests/hour per source bucket. All export responses are private and use `Cache-Control: no-store`.
 
 Workspace records are scoped by authenticated `userId`; snapshots, goals, revisions and roadmaps are also bound to the account's saved LeetCode username where applicable. Resource IDs alone never grant access to another account's data.
 
@@ -101,4 +107,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-GitHub Actions runs both quality commands on pushes and pull requests. Browser tests mock API responses; they do not verify a live MongoDB deployment, external provider uptime, authenticated production journeys or the separately deployed Paste Vault application. Those remain production integration checks.
+GitHub Actions runs both quality commands on pushes and pull requests. Playwright tests mock API responses for the authenticated dashboard export UI and roadmap version-conflict journey; they do not create or modify a live production account. The separate MongoDB integration CI job starts a temporary replica set and tests transaction cleanup, owner isolation, daily snapshot concurrency and optimistic version updates. External provider uptime, password-reset email delivery and the separately deployed Paste Vault application still require environment-specific production checks.
