@@ -138,7 +138,8 @@ async function loadDeveloperProfile(platform, username, fetchImpl = fetch, share
   if (cached) return cached.data;
 
   const shared = await readSharedProfileCache("developer", key, sharedCacheOptions);
-  if (shared && Date.now() - shared.cachedAtMs < CACHE_TTL_MS) {
+  const sharedAgeMs = shared ? Date.now() - shared.cachedAtMs : -1;
+  if (shared && sharedAgeMs >= 0 && sharedAgeMs < CACHE_TTL_MS) {
     writeCache(key, shared.value, shared.cachedAtMs);
     return shared.value;
   }

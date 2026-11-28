@@ -73,8 +73,8 @@ The optional GitHub Actions uptime monitor checks the deployed `/api/health` URL
 | `EMAIL_FROM` | Password recovery | Verified Resend sender address. |
 | `APP_URL` | Password recovery links | Canonical application URL. |
 | `PASTE_APP_URL` | Paste Vault handoff | Origin of the separately deployed Paste Vault application. |
-| `UPSTASH_REDIS_REST_URL` | Optional distributed rate limiting | Upstash Redis HTTPS REST endpoint. |
-| `UPSTASH_REDIS_REST_TOKEN` | Optional distributed rate limiting | Server-side Upstash REST token. |
+| `UPSTASH_REDIS_REST_URL` | Optional shared rate limiting and public profile caching | Upstash Redis HTTPS REST endpoint. |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional shared rate limiting and public profile caching | Server-side Upstash REST token. |
 
 Account routes return a service-unavailable response when required database or authentication configuration is missing. They do not create fake accounts or claim that an email was sent when email delivery is not configured.
 
