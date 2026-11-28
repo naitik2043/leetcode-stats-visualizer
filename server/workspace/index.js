@@ -31,6 +31,7 @@ const {
 } = require("../revisions");
 const { normalizeRoadmapInput, normalizeRoadmapUpdate } = require("../roadmaps");
 const { logEvent } = require("../observability");
+const { workspacePathSegments } = require("./path");
 
 function isConfigurationError(error) {
   return error.code === "DATABASE_NOT_CONFIGURED" || error.code === "AUTH_NOT_CONFIGURED";
