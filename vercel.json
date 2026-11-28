@@ -156,5 +156,10 @@
       "source": "/api/health",
       "destination": "/api/workspace?path=health"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feat/reliability-export-a11y": false
+    }
+  }
 }

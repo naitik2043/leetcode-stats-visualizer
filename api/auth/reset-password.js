@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const connectToDatabase = require("../../server/db");
 const User = require("../../server/models/User");
+const { consumePasswordResetToken } = require("../../server/password-reset");
 const { json, enforceSameOrigin, rateLimitShared, methodNotAllowed } = require("../../server/auth");
 
 module.exports = async function handler(req, res) {
@@ -19,18 +20,17 @@ module.exports = async function handler(req, res) {
   try {
     await connectToDatabase();
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-    const user = await User.findOne({
+    const now = new Date();
+    const tokenExists = await User.exists({
       resetTokenHash: tokenHash,
-      resetTokenExpiresAt: { $gt: new Date() }
-    }).select("+resetTokenHash +resetTokenExpiresAt");
+      resetTokenExpiresAt: { $gt: now }
+    });
+    if (!tokenExists) return json(res, 400, { error: "This password reset link is invalid or has expired." });
 
-    if (!user) return json(res, 400, { error: "This password reset link is invalid or has expired." });
+    const passwordHash = await bcrypt.hash(password, 12);
+    const consumed = await consumePasswordResetToken(User, tokenHash, passwordHash, now);
+    if (!consumed) return json(res, 400, { error: "This password reset link is invalid or has expired." });
 
-    user.passwordHash = await bcrypt.hash(password, 12);
-    user.resetTokenHash = undefined;
-    user.resetTokenExpiresAt = undefined;
-    user.tokenVersion += 1;
-    await user.save();
     return json(res, 200, { ok: true });
   } catch (error) {
     if (error.code === "DATABASE_NOT_CONFIGURED") return json(res, 503, { error: "Password reset is not available until account storage is configured." });

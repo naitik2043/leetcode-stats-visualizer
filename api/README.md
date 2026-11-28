@@ -23,7 +23,7 @@ Public profile lookups do not require a LeetMetric account. LeetMetric does not 
 | POST | `/api/auth/forgot-password` | Request a time-limited password-reset email. |
 | POST | `/api/auth/reset-password` | Consume a single-use reset token and update the password. |
 
-Passwords are hashed with bcryptjs. Session tokens are signed and stored in an HttpOnly, SameSite=Lax cookie (Secure in production). Password-reset tokens are random, stored only as SHA-256 hashes, expire and are single use.
+Passwords are hashed with bcryptjs. Session tokens are signed and stored in an HttpOnly, SameSite=Lax cookie (Secure in production). Password-reset tokens are random, stored only as SHA-256 hashes, expire and are consumed with a single atomic compare-and-update so concurrent requests cannot reuse a token.
 
 ## Authenticated workspace endpoints
 
@@ -78,7 +78,7 @@ The optional GitHub Actions uptime monitor checks the deployed `/api/health` URL
 
 Account routes return a service-unavailable response when required database or authentication configuration is missing. They do not create fake accounts or claim that an email was sent when email delivery is not configured.
 
-When both Upstash variables are present, public profile lookups and workspace/auth/contact routes that use the shared limiter use an atomic Redis script across serverless instances. LeetCode and developer profile snapshots also use namespaced shared Redis entries with bounded TTLs. If either setting is missing or Redis is unavailable, those routes fall back to a bounded in-memory limiter per function instance; that fallback is not globally distributed. The Paste Vault launch route currently uses its separate process-local limiter.
+When both Upstash variables are present, public profile lookups and workspace/auth/contact routes that use the shared limiter use an atomic Redis script across serverless instances. LeetCode and developer profile snapshots also use namespaced shared Redis entries with bounded TTLs. If either setting is missing or Redis is unavailable, those routes fall back to a bounded in-memory limiter per function instance; that fallback is not globally distributed. The Paste Vault launch route uses the same shared limiter when Upstash is configured; it falls back to the bounded process-local limiter when Redis is absent or unavailable.
 
 ## Security controls
 

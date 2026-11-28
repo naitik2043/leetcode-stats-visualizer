@@ -13,6 +13,7 @@ const IntegrationTicket = require("../../server/models/IntegrationTicket");
 const Roadmap = require("../../server/models/Roadmap");
 const { deleteOwnedAccountData } = require("../../server/account-data");
 const { upsertDailySnapshot } = require("../../server/snapshots");
+const { consumePasswordResetToken } = require("../../server/password-reset");
 
 test("MongoDB replica-set account deletion, owner isolation and optimistic concurrency", {
   skip: !enabled && "Set MONGODB_URI to a MongoDB replica-set test database."
@@ -44,6 +45,48 @@ test("MongoDB replica-set account deletion, owner isolation and optimistic concu
     passwordHash: "test-only-hash",
     leetcodeUsername: "other_handle"
   });
+
+  const resetTokenHash = crypto.randomBytes(32).toString("hex");
+  const resetUser = await User.create({
+    name: "Reset Race Test",
+    email: "reset-" + crypto.randomUUID() + "@example.test",
+    passwordHash: "old-test-hash",
+    resetTokenHash,
+    resetTokenExpiresAt: new Date(Date.now() + 60000)
+  });
+  const newPasswordHash = "new-test-password-hash";
+  const resetResults = await Promise.all([
+    consumePasswordResetToken(User, resetTokenHash, newPasswordHash),
+    consumePasswordResetToken(User, resetTokenHash, newPasswordHash)
+  ]);
+  assert.equal(resetResults.filter(Boolean).length, 1);
+  const resetUserAfterRace = await User.findById(resetUser._id)
+    .select("+passwordHash +resetTokenHash +resetTokenExpiresAt")
+    .lean();
+  assert.equal(resetUserAfterRace.passwordHash, newPasswordHash);
+  assert.equal(resetUserAfterRace.tokenVersion, 1);
+  assert.equal(resetUserAfterRace.resetTokenHash, undefined);
+  assert.equal(resetUserAfterRace.resetTokenExpiresAt, undefined);
+
+  const expiredTokenHash = crypto.randomBytes(32).toString("hex");
+  const expiredResetUser = await User.create({
+    name: "Expired Reset Test",
+    email: "expired-reset-" + crypto.randomUUID() + "@example.test",
+    passwordHash: "old-test-hash",
+    resetTokenHash: expiredTokenHash,
+    resetTokenExpiresAt: new Date(Date.now() - 60000)
+  });
+  const expiredReset = await consumePasswordResetToken(
+    User,
+    expiredTokenHash,
+    "must-not-be-applied"
+  );
+  assert.equal(expiredReset, null);
+  const expiredAfterAttempt = await User.findById(expiredResetUser._id)
+    .select("+passwordHash +resetTokenHash +resetTokenExpiresAt")
+    .lean();
+  assert.equal(expiredAfterAttempt.passwordHash, "old-test-hash");
+  assert.equal(expiredAfterAttempt.resetTokenHash, expiredTokenHash);
 
   const today = new Date().toISOString().slice(0, 10);
   const snapshotFilter = {
