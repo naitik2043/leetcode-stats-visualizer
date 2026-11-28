@@ -65,7 +65,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - The Code Review Lab is static pattern matching. It is not an AST-based compiler, AI reviewer, execution sandbox, complexity proof or correctness verifier.
 - Interview preparation self-ratings are user-entered and stored in the current browser.
 - Progress exports include private snapshots only when the signed-in account has saved the selected username.
-- When Upstash is configured, rate-limit counters are shared atomically across serverless instances. If it is absent or unavailable, the fallback is bounded but process-local; it is not a global limit.
+- When Upstash is configured, rate-limit counters are shared atomically across serverless instances and normalized public profile snapshots are cached in a shared namespaced store. If it is absent or unavailable, the fallback caches and limits are bounded but process-local; neither fallback is globally shared.
 - The frontend remains static HTML/CSS/Vanilla JavaScript with Vercel Node.js functions. React/Vite and an Express service are not part of the current implementation.
 - Codeforces API calls are subject to the platform’s documented request-frequency limit; the serverless adapter adds per-instance pacing and caching, but cannot guarantee a global request schedule across separate serverless instances. GitHub public REST requests are subject to unauthenticated rate limits.
 - GitHub language and star totals use a bounded recent repository sample (up to 100 owner repositories), not all repositories.
@@ -88,7 +88,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Add an hourly, opt-in GitHub Actions health monitor with optional webhook alerts.
 - [ ] Add broader operational dashboards, historical latency/error metrics and alert acknowledgement workflows.
 - [x] Add optional Upstash Redis-backed distributed rate limiting for state-changing APIs, with an in-memory fallback when unconfigured or unavailable.
-- [ ] Add shared Redis profile-cache storage before scaling, with cache invalidation and explicit TTL controls.
+- [x] Add optional shared Redis profile-cache storage for normalized LeetCode, Codeforces and GitHub snapshots, with hashed namespaced keys, bounded TTLs, payload-size checks and local fallback.
 
 ### P2 — AI-assisted learning and interview preparation
 - [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes.

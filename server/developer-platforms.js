@@ -1,4 +1,5 @@
 const { normalizeCodeforces, normalizeGitHub } = require("../assets/js/developer-platforms");
+const { readSharedProfileCache, writeSharedProfileCache } = require("./profile-cache");
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 200;
@@ -109,7 +110,7 @@ function readCache(key, now = Date.now()) {
   }
   cache.delete(key);
   cache.set(key, entry);
-  return entry.data;
+  return entry;
 }
 
 function writeCache(key, data, now = Date.now()) {
@@ -125,24 +126,38 @@ function writeCache(key, data, now = Date.now()) {
   cache.set(key, { data, expiresAt: now + CACHE_TTL_MS });
 }
 
-async function loadDeveloperProfile(platform, username, fetchImpl = fetch) {
+async function loadDeveloperProfile(platform, username, fetchImpl = fetch, sharedCacheOptions = {}) {
   const normalized = String(username || "").trim();
   validateUsername(platform, normalized);
+  if (platform !== "codeforces" && platform !== "github") {
+    throw new PlatformError("Unsupported developer platform.", 404, "PLATFORM_NOT_SUPPORTED");
+  }
+
   const key = platform + ":" + normalized.toLowerCase();
   const cached = readCache(key);
-  if (cached) return cached;
+  if (cached) return cached.data;
+
+  const shared = await readSharedProfileCache("developer", key, sharedCacheOptions);
+  if (shared && Date.now() - shared.cachedAtMs < CACHE_TTL_MS) {
+    writeCache(key, shared.value, shared.cachedAtMs);
+    return shared.value;
+  }
+
   let request = inFlight.get(key);
   if (!request) {
     request = platform === "codeforces"
       ? loadCodeforces(normalized, fetchImpl)
-      : platform === "github"
-        ? loadGitHub(normalized, fetchImpl)
-        : Promise.reject(new PlatformError("Unsupported developer platform.", 404, "PLATFORM_NOT_SUPPORTED"));
+      : loadGitHub(normalized, fetchImpl);
     inFlight.set(key, request);
   }
   try {
     const data = await request;
-    writeCache(key, data);
+    const cachedAtMs = Date.now();
+    writeCache(key, data, cachedAtMs);
+    await writeSharedProfileCache("developer", key, data, CACHE_TTL_MS / 1000, {
+      ...sharedCacheOptions,
+      cachedAtMs
+    });
     return data;
   } finally {
     inFlight.delete(key);
