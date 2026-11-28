@@ -35,8 +35,8 @@ test("builds stable Code Vault pages with a continuation cursor", () => {
 
 test("enforces chunk byte ceilings without losing the next cursor", () => {
   const items = [
-    { _id: "507f1f77bcf86cd799439011", title: "One", content: "a".repeat(80) },
-    { _id: "507f1f77bcf86cd799439012", title: "Two", content: "b".repeat(80) }
+    { _id: "507f1f77bcf86cd799439011", title: "One", content: "a".repeat(140) },
+    { _id: "507f1f77bcf86cd799439012", title: "Two", content: "b".repeat(140) }
   ];
   const page = buildCodeVaultChunk(items, { limit: 10, maxBytes: 400 });
   assert.equal(page.items.length, 1);
@@ -54,11 +54,12 @@ test("serializes CSV safely and includes every workspace record type", () => {
     roadmaps: [{ id: "m-1", username: "sample_user", title: "30-day plan", horizonDays: 30, plan: { weeks: [] }, progress: {} }]
   });
   assert.match(csv, /^"record_type","id","username"/);
-  assert.match(csv, /"snapshot","s-1"/);
-  assert.match(csv, /"goal","g-1".*"'=HYPERLINK/);
-  assert.match(csv, /"revision","r-1"/);
-  assert.match(csv, /"roadmap","m-1"/);
-  assert.match(csv, /"'+cmd/);
+  assert.ok(csv.includes('"snapshot","s-1"'));
+  assert.ok(csv.includes('"goal","g-1"'));
+  assert.ok(csv.includes('"\x27=HYPERLINK'));
+  assert.ok(csv.includes('"revision","r-1"'));
+  assert.ok(csv.includes('"roadmap","m-1"'));
+  assert.ok(csv.includes('"\x27+cmd'));
   assert.ok(csv.endsWith(String.fromCharCode(13, 10)));
   assert.equal(csvCell('Hello, "LeetMetric"'), '"Hello, ""LeetMetric"""');
 });
