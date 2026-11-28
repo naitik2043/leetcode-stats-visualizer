@@ -114,47 +114,47 @@
     },
     {
       "source": "/api/user/profile",
-      "destination": "/api/workspace?workspaceRoute=profile"
+      "destination": "/api/workspace?path=profile"
     },
     {
       "source": "/api/user/account",
-      "destination": "/api/workspace?workspaceRoute=account"
+      "destination": "/api/workspace?path=account"
     },
     {
       "source": "/api/analytics/snapshots",
-      "destination": "/api/workspace?workspaceRoute=snapshots"
+      "destination": "/api/workspace?path=snapshots"
     },
     {
       "source": "/api/goals",
-      "destination": "/api/workspace?workspaceRoute=goals"
+      "destination": "/api/workspace?path=goals"
     },
     {
       "source": "/api/goals/:id",
-      "destination": "/api/workspace?workspaceRoute=goals/:id"
+      "destination": "/api/workspace?path=goals/:id"
     },
     {
       "source": "/api/revisions",
-      "destination": "/api/workspace?workspaceRoute=revisions"
+      "destination": "/api/workspace?path=revisions"
     },
     {
       "source": "/api/revisions/:id",
-      "destination": "/api/workspace?workspaceRoute=revisions/:id"
+      "destination": "/api/workspace?path=revisions/:id"
     },
     {
       "source": "/api/roadmaps",
-      "destination": "/api/workspace?workspaceRoute=roadmaps"
+      "destination": "/api/workspace?path=roadmaps"
     },
     {
       "source": "/api/roadmaps/:id",
-      "destination": "/api/workspace?workspaceRoute=roadmaps/:id"
+      "destination": "/api/workspace?path=roadmaps/:id"
     },
     {
       "source": "/api/user/export",
-      "destination": "/api/workspace?workspaceRoute=export"
+      "destination": "/api/workspace?path=export"
     },
     {
       "source": "/api/health",
-      "destination": "/api/workspace?workspaceRoute=health"
+      "destination": "/api/workspace?path=health"
     }
   ]
 }
