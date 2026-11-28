@@ -34,6 +34,15 @@ test("resolves the public API aliases used by vercel.json rewrites", () => {
   }
 });
 
+test("appends an explicit resource identifier without embedding another slash in the route query", () => {
+  for (const route of ["goals", "revisions", "roadmaps"]) {
+    assert.deepEqual(workspacePathSegments({
+      query: { path: route, resourceId: "507f1f77bcf86cd799439011" },
+      url: "/api/workspace"
+    }), [route, "507f1f77bcf86cd799439011"]);
+  }
+});
+
 test("resolves collection and item endpoints for goals, revisions and roadmaps", () => {
   for (const route of ["goals", "revisions", "roadmaps"]) {
     assert.deepEqual(workspacePathSegments({ query: {}, url: "/api/" + route }), [route]);

@@ -30,7 +30,16 @@ function decodeSegments(pathname) {
 
 function workspacePathSegments(req) {
   const querySegments = normalizeSegments(req.query?.workspaceRoute ?? req.query?.path);
-  if (querySegments.length > 0) return querySegments;
+  if (querySegments.length > 0) {
+    const resourceId = Array.isArray(req.query?.resourceId)
+      ? req.query.resourceId[0]
+      : req.query?.resourceId;
+    if (querySegments.length === 1 && ["goals", "revisions", "roadmaps"].includes(querySegments[0]) &&
+        typeof resourceId === "string" && resourceId.length > 0) {
+      querySegments.push(resourceId);
+    }
+    return querySegments;
+  }
 
   let pathname = "";
   try {
