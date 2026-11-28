@@ -29,7 +29,7 @@ function decodeSegments(pathname) {
 }
 
 function workspacePathSegments(req) {
-  const querySegments = normalizeSegments(req.query?.path);
+  const querySegments = normalizeSegments(req.query?.workspaceRoute ?? req.query?.path);
   if (querySegments.length > 0) return querySegments;
 
   let pathname = "";

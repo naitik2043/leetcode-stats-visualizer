@@ -14,6 +14,10 @@ test("normalizes a string catch-all route parameter", () => {
     query: { path: "roadmaps/507f1f77bcf86cd799439011" },
     url: "/api/workspace"
   }), ["roadmaps", "507f1f77bcf86cd799439011"]);
+  assert.deepEqual(workspacePathSegments({
+    query: { workspaceRoute: "revisions/507f1f77bcf86cd799439011" },
+    url: "/api/workspace"
+  }), ["revisions", "507f1f77bcf86cd799439011"]);
 });
 
 test("resolves the public API aliases used by vercel.json rewrites", () => {
