@@ -12,3 +12,15 @@
   .account-delete-form .revision-field:last-of-type, .account-delete-button { grid-column: 1; }
   .account-delete-button { width: 100%; }
 }
+
+.account-export-actions { display: grid; gap: 9px; margin: 12px 0 4px; }
+.account-export-actions .workspace-primary-button { width: 100%; min-height: 38px; }
+.account-export-actions .workspace-primary-button:disabled { opacity: .55; cursor: wait; }
+@media (min-width: 680px) {
+  .account-export-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-export-actions #export-account-data { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .account-export-actions { grid-template-columns: 1fr; }
+  .account-export-actions #export-account-data { grid-column: 1; }
+}
