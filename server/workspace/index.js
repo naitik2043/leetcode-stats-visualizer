@@ -31,6 +31,7 @@ const {
 } = require("../revisions");
 const { normalizeRoadmapInput, normalizeRoadmapUpdate } = require("../roadmaps");
 const { logEvent } = require("../observability");
+const { deleteOwnedAccountData } = require("../account-data");
 const { workspacePathSegments } = require("./path");
 
 function isConfigurationError(error) {
@@ -158,40 +159,7 @@ async function handleAccountDeletion(req, res) {
       return json(res, 401, { error: "Your current password is incorrect." });
     }
 
-    const session = await mongoose.startSession();
-    try {
-      await session.withTransaction(async () => {
-        await ProfileSnapshot.deleteMany({ userId: user._id }, { session });
-        await Goal.deleteMany({ userId: user._id }, { session });
-        await RevisionItem.deleteMany({ userId: user._id }, { session });
-        await CodePaste.deleteMany({ userId: user._id }, { session });
-        await IntegrationTicket.deleteMany({ userId: user._id }, { session });
-        await Roadmap.deleteMany({ userId: user._id }, { session });
-        await User.deleteOne({ _id: user._id }, { session });
-      });
-    } finally {
-      await session.endSession();
-    }
-
-    const remaining = await Promise.all([
-      ProfileSnapshot.countDocuments({ userId: user._id }),
-      Goal.countDocuments({ userId: user._id }),
-      RevisionItem.countDocuments({ userId: user._id }),
-      CodePaste.countDocuments({ userId: user._id }),
-      IntegrationTicket.countDocuments({ userId: user._id }),
-      Roadmap.countDocuments({ userId: user._id }),
-      User.countDocuments({ _id: user._id })
-    ]);
-    const verification = {
-      snapshots: remaining[0],
-      goals: remaining[1],
-      revisions: remaining[2],
-      codeVaultItems: remaining[3],
-      integrationTickets: remaining[4],
-      roadmaps: remaining[5],
-      account: remaining[6],
-      verified: remaining.every((count) => count === 0)
-    };
+    const verification = await deleteOwnedAccountData(user._id);
     clearSessionCookie(res);
     return json(res, verification.verified ? 200 : 500, {
       ok: verification.verified,
@@ -791,9 +759,7 @@ async function handleRoadmapItem(req, res, id) {
 }
 
 module.exports = async function workspaceHandler(req, res) {
-  const rawPath = req.query?.path;
-  const segments = (Array.isArray(rawPath) ? rawPath : [rawPath])
-    .filter((part) => typeof part === "string" && part.length > 0);
+  const segments = workspacePathSegments(req);
 
   if (segments.length === 1 && segments[0] === "health") return handleHealth(req, res);
   if (segments.length === 1 && segments[0] === "profile") return handleProfile(req, res);

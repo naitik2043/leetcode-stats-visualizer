@@ -28,3 +28,38 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser smoke tests
         run: npm run test:e2e
+
+  mongodb-integration:
+    name: MongoDB replica-set integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Start MongoDB replica-set test service
+        run: |
+          docker run --detach --rm --name leetmetric-mongo --publish 27017:27017 mongo:7.0 mongod --replSet rs0 --bind_ip_all
+          for attempt in {1..30}; do
+            if docker exec leetmetric-mongo mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec leetmetric-mongo mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null
+      - name: Initialize the MongoDB replica set
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/leetmetric_test?replicaSet=rs0
+        run: node scripts/init-test-mongodb.js
+      - name: Run transaction, ownership and concurrency integration tests
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/leetmetric_test?replicaSet=rs0
+        run: npm run test:integration
+      - name: Stop MongoDB test service
+        if: always()
+        run: docker rm --force leetmetric-mongo || true
