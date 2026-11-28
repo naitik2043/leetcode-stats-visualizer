@@ -199,3 +199,74 @@ test("roadmap cloud-sync conflict is surfaced without silently overwriting progr
   await expect(page.locator("#roadmap-status")).toContainText("changed in another session");
   await expect(page.locator("#roadmap-saved-plans")).toHaveValue("roadmap-123");
 });
+
+
+test("authenticated dashboard remains usable without horizontal overflow on mobile, tablet and desktop", async ({ page }) => {
+  const user = {
+    id: "responsive-user",
+    name: "Responsive Test",
+    email: "responsive@example.test",
+    leetcodeUsername: "sample_user",
+    createdAt: "2026-01-01T00:00:00.000Z"
+  };
+
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (path === "/api/auth/me" || path === "/api/user/profile") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ user })
+      });
+    }
+    if (path === "/api/leetcode/sample_user") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(sampleProfile())
+      });
+    }
+    if (path === "/api/analytics/snapshots") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ username: "sample_user", snapshots: [], retentionDays: 180 })
+      });
+    }
+    if (path === "/api/goals") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ username: "sample_user", hasSnapshot: false, goals: [] })
+      });
+    }
+    if (path === "/api/revisions") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ username: "sample_user", revisions: [], limit: 100 })
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true })
+    });
+  });
+
+  await page.goto("/dashboard.html");
+  await expect(page.locator("#welcome-email")).toHaveText(user.email);
+
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(
+      layout.document,
+      "Authenticated dashboard overflows at " + width + "px"
+    ).toBeLessThanOrEqual(layout.viewport + 1);
+  }
+});
