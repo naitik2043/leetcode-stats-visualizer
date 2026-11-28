@@ -45,12 +45,14 @@ module.exports = async function handler(req, res) {
 
     const rawToken = crypto.randomBytes(32).toString("hex");
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+    const resetUrl = buildResetUrl(req, rawToken);
     user.resetTokenHash = tokenHash;
     user.resetTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
-    const resetUrl = buildResetUrl(req, rawToken);
-    const mailResponse = await fetch("https://api.resend.com/emails", {
+    let mailResponse;
+    try {
+      mailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Authorization": `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -59,13 +61,22 @@ module.exports = async function handler(req, res) {
         subject: "Reset your LeetMetric password",
         html: `<p>Hello ${escapeHtml(user.name)},</p><p>Use the link below to choose a new LeetMetric password. This link expires in 15 minutes and can only be used once.</p><p><a href="${escapeHtml(resetUrl)}">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>`
       }),
-      signal: AbortSignal.timeout(10000)
-    });
+        signal: AbortSignal.timeout(10000)
+      });
+    } catch (deliveryError) {
+      await User.updateOne(
+        { _id: user._id, resetTokenHash: tokenHash },
+        { $unset: { resetTokenHash: 1, resetTokenExpiresAt: 1 } }
+      ).catch(() => undefined);
+      console.warn("password_reset_email_delivery_failed", deliveryError.name || "UnknownError");
+      return json(res, 502, { error: "We could not send the reset email right now. Please try again later." });
+    }
 
     if (!mailResponse.ok) {
-      user.resetTokenHash = undefined;
-      user.resetTokenExpiresAt = undefined;
-      await user.save();
+      await User.updateOne(
+        { _id: user._id, resetTokenHash: tokenHash },
+        { $unset: { resetTokenHash: 1, resetTokenExpiresAt: 1 } }
+      );
       return json(res, 502, { error: "We could not send the reset email right now. Please try again later." });
     }
     return json(res, 200, generic);

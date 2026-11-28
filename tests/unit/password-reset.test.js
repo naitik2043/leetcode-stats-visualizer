@@ -31,12 +31,12 @@ test("consumes a reset token with one conditional atomic database update", async
 test("rejects malformed reset data before touching the database", async () => {
   let calls = 0;
   const userModel = { findOneAndUpdate() { calls += 1; } };
-  await assert.rejects(
-    consumePasswordResetToken(userModel, "invalid-token", "bcrypt-hash"),
+  assert.throws(
+    () => consumePasswordResetToken(userModel, "invalid-token", "bcrypt-hash"),
     TypeError
   );
-  await assert.rejects(
-    consumePasswordResetToken(userModel, "a".repeat(64), ""),
+  assert.throws(
+    () => consumePasswordResetToken(userModel, "a".repeat(64), ""),
     TypeError
   );
   assert.equal(calls, 0);
