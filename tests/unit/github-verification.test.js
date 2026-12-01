@@ -25,3 +25,10 @@ test("rejects expired, malformed and invalid-lifetime challenges", () => {
   assert.throws(() => createVerificationChallenge(NOW, 0), TypeError);
   assert.throws(() => createVerificationChallenge(NOW, 31 * 60 * 1000), TypeError);
 });
+
+test("rejects tokens that do not match the generated challenge format", () => {
+  const challenge = createVerificationChallenge(NOW);
+  for (const token of ["", "leetmetric-verify:short", "leetmetric-verify:" + "g".repeat(36), "leetmetric-verify:" + "a".repeat(37)]) {
+    assert.equal(verifyChallenge({ ...challenge, token, profileBio: token, now: NOW }), false);
+  }
+});
