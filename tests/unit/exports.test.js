@@ -50,7 +50,7 @@ test("serializes CSV safely and includes every workspace record type", () => {
     account: { id: "user-1", name: "Developer", email: "dev@example.test", leetcodeUsername: "sample_user" },
     snapshots: [{ id: "s-1", username: "sample_user", dateKey: "2026-11-29", totalSolved: 20, solved: { easy: 10 } }],
     goals: [{ id: "g-1", username: "sample_user", title: "=HYPERLINK(1)", metric: "totalSolved", target: 30, baselineValue: 20 }],
-    revisions: [{ id: "r-1", username: "sample_user", title: "Two Sum", notes: "+cmd|' /C calc'!A0", difficulty: "Easy" }],
+    revisions: [{ id: "r-1", username: "sample_user", title: "Two Sum", notes: "+cmd|' /C calc'!A0", difficulty: "Easy", timeSpentSeconds: 125, reviewRepetitions: 2, reviewIntervalDays: 6, reviewEaseFactor: 2.44, nextReviewAt: "2026-12-08T00:00:00.000Z" }],
     roadmaps: [{ id: "m-1", username: "sample_user", title: "30-day plan", horizonDays: 30, plan: { weeks: [] }, progress: {} }]
   });
   assert.match(csv, /^"record_type","id","username"/);
@@ -58,6 +58,8 @@ test("serializes CSV safely and includes every workspace record type", () => {
   assert.ok(csv.includes('"goal","g-1"'));
   assert.ok(csv.includes('"\x27=HYPERLINK'));
   assert.ok(csv.includes('"revision","r-1"'));
+  assert.ok(csv.includes('"timeSpentSeconds":125'));
+  assert.ok(csv.includes('"reviewIntervalDays":6'));
   assert.ok(csv.includes('"roadmap","m-1"'));
   assert.ok(csv.includes('"\x27+cmd'));
   assert.ok(csv.endsWith(String.fromCharCode(13, 10)));
