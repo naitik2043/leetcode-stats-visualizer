@@ -1,157 +1,237 @@
-# LeetMetric — DSA Performance Intelligence Workspace
+<h1 align="center">LeetMetric</h1>
+<p align="center"><strong>DSA Performance Intelligence & Developer Progress Workspace</strong></p>
+<p align="center">Turn public coding data and your own practice history into clearer next steps.</p>
 
-[![Quality checks](https://github.com/naitik2043/leetcode-stats-visualizer/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/naitik2043/leetcode-stats-visualizer/actions/workflows/quality.yml) [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <a href="https://leetmetric-sooty.vercel.app"><strong>Live application</strong></a> ·
+  <a href="https://github.com/naitik2043/leetcode-stats-visualizer"><strong>Source code</strong></a> ·
+  <a href="docs/PRODUCT-ROADMAP.md"><strong>Product roadmap</strong></a>
+</p>
 
-LeetMetric is an independent LeetCode analytics and learning workspace. It turns publicly available profile statistics into transparent practice signals, then combines them with private goals, revision notes and exportable reports.
+<p align="center">
+  <img alt="Quality checks" src="https://github.com/naitik2043/leetcode-stats-visualizer/actions/workflows/quality.yml/badge.svg?branch=main">
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-green.svg">
+  <img alt="JavaScript" src="https://img.shields.io/badge/Frontend-Vanilla%20JavaScript-yellow">
+  <img alt="Node.js" src="https://img.shields.io/badge/Backend-Node.js%20%2F%20Vercel-339933">
+  <img alt="MongoDB" src="https://img.shields.io/badge/Database-MongoDB-47A248">
+</p>
 
-**Live site:** https://leetmetric-sooty.vercel.app  
-**Repository:** https://github.com/naitik2043/leetcode-stats-visualizer
+> LeetMetric is an independent learning and analytics workspace. It is not affiliated with or endorsed by LeetCode.
 
-> **Current architecture:** static multi-page HTML/CSS/Vanilla JavaScript frontend, Node.js serverless functions on Vercel, Mongoose models and MongoDB. This repository is not currently a React/Express MERN application. A Git push does not mean that a production redeploy has been requested.
+---
 
-## Product pages
+## What is LeetMetric?
 
-| Page | Route | Purpose |
+Most coding dashboards stop after showing how many problems you have solved. LeetMetric is designed to help you understand the practice behind those numbers.
+
+It combines public LeetCode profile analytics with private goals, daily snapshots, revision notes, mistake patterns, editable DSA roadmaps, profile comparisons and developer-platform summaries. Derived indicators are intentionally transparent: a directional signal is never presented as an official LeetCode metric, a proof of mastery or a hiring prediction.
+
+**Product positioning:** LeetMetric focuses on the loop between *measure → understand → plan → practice → review*. It is an analytics-led DSA learning workspace, not merely a profile badge generator.
+
+## Explore the application
+
+| Area | Route | What it does |
 |---|---|---|
-| Home | / | Public profile lookup and core statistics |
-| Features | /features.html | Shipped product capabilities and limitations |
-| Dashboard | /dashboard.html | Signed-in workspace for analytics and personal tracking |
-| Compare | /compare.html | Compare two public profiles, topics, activity and contest signals |
-| Performance Intelligence | /intelligence.html | DSA practice index, topic coverage candidates and evidence-linked suggestions |
-| DSA Roadmap | /roadmap.html | Editable 7/30/90-day practice outline |
-| Code Review Lab | /code-lab.html | Browser-only static pattern analysis for C++, Java, Python, JavaScript and C |
-| Interview Readiness | /readiness.html | DSA signals plus user-entered interview preparation self-assessment |
-| Mock Interview | /mock-interview.html | Timed original DSA prompts, structured notes, rubric and browser-local history |
-| Operations | /operations.html | Live health, hourly status history, latency and incident acknowledgement links |
-| Progress Reports | /reports.html | JSON/CSV/print exports and authorized snapshot history |
-| Developer Profile | /developer-profile.html | Read-only LeetCode, Codeforces and GitHub public profile overview |
-| About / FAQ / Contact | /about.html, /faq.html, /contact.html | Product information and contact |
-| Account | /login.html, /signup.html, etc. | Authentication and password recovery |
+| Public profile lookup | `/` | Look up a public LeetCode username without asking for platform credentials. |
+| Dashboard | `/dashboard.html` | Signed-in workspace for profile analytics and personal practice records. |
+| Compare | `/compare.html` | Compare two public profiles across difficulty, activity, topics and contest signals. |
+| Performance intelligence | `/intelligence.html` | Inspect a transparent practice index, topic coverage candidates and evidence-linked suggestions. |
+| DSA roadmap | `/roadmap.html` | Generate and edit 7-, 30- and 90-day topic plans. |
+| Revision journal | Dashboard | Maintain private revision items, mistake categories and optional self-recorded attempt/time metadata. |
+| Code Review Lab | `/code-lab.html` | Run browser-only static pattern checks for C++, Java, Python, JavaScript and C. |
+| Interview readiness | `/readiness.html` | Combine observable DSA signals with a user-entered preparation self-assessment. |
+| Mock interview | `/mock-interview.html` | Practice timed original DSA prompts and record structured reasoning and self-review. |
+| Progress reports | `/reports.html` | Preview and export private progress data as JSON, CSV or print-friendly reports. |
+| Developer profile | `/developer-profile.html` | View public LeetCode, Codeforces and GitHub profile signals together. |
+| Operations | `/operations.html` | Inspect service health, scheduled checks and public incident history. |
+| Features / FAQ | `/features.html`, `/faq.html` | Review shipped capabilities, boundaries and common questions. |
 
-## Current capabilities
+## Product capabilities
 
 ### Public LeetCode analytics
-- Username lookup without requesting LeetCode credentials.
-- Solved problems by Easy, Medium and Hard difficulty.
-- Accepted and total submission counts and acceptance rate.
-- Global ranking and total question-bank coverage where returned.
-- Public submission calendar, active-day count and current streak where available.
-- Contest rating, global rank, participation and rating history where available.
-- Tag-level topic solved counts grouped by LeetCode's fundamental, intermediate and advanced tags.
+- Solved totals and Easy / Medium / Hard distribution.
+- Accepted and total submission counts, acceptance rate and global ranking when returned by LeetCode.
+- Public submission calendar, active days and current streak where available.
+- Contest rating, rank, participation and rating history where available.
+- Topic/tag-level solved counts, with overlapping tag categories kept explicit.
+- Data freshness metadata and clearly labelled stale-snapshot fallback during transient upstream failures.
 
-### Comparison and personal workspace
-- Side-by-side comparison with difficulty, submission, topic, activity and contest metrics.
-- Shareable comparison URL and CSV export.
-- Private daily profile snapshots, historical trend and 180-day retention.
-- Account-synchronized 7/30/90-day roadmaps with owner-scoped CRUD, saved weekly completion state, and version tracking.
-- A private single-file JSON account export covering snapshots, goals, revisions, roadmaps and Code Vault snippets, with explicit size limits.
-- A portable CSV workspace export for account, snapshot, goal, revision and roadmap records; Code Vault source snippets are available separately as owner-scoped, cursor-paginated JSON chunks capped at 2 MB each.
-- Transaction-backed account deletion followed by a record-count verification receipt.
-- 7-day and 30-day personal goals measured against saved snapshot baselines.
-- Private DSA revision queue and mistake journal.
-- Browser-generated PNG profile card.
-- Seven-day dashboard practice planner.
-- Private Paste Vault launch using a short-lived one-time authenticated handoff.
+### Comparison and personal progress
+- Side-by-side public profile comparison with difficulty, submission, topic, activity and contest dimensions.
+- Shareable comparison URLs and CSV export.
+- Private daily snapshots, historical solved-count trends and 180-day retention.
+- 7-day and 30-day goals based on saved snapshot baselines.
+- Private revision queue and mistake journal.
+- Optional attempts-before-acceptance and time-spent fields for entries a user records manually.
+- Browser-generated profile card and dashboard practice planner.
 
-### Learning intelligence tools
-- Shared deterministic intelligence engine with normalized inputs and UTC activity windows.
-- Transparent practice foundation index: equal-weight components for problem volume, Medium/Hard balance, topic breadth and 30-day activity consistency.
-- Lower solved-count topic candidates and evidence-linked practice suggestions.
-- Private revision mistake summary derived from the signed-in user's saved revision entries.
-- Optional user-recorded attempts-before-acceptance and time-spent fields per revision, with aggregate first-attempt rate and average logged time. These represent only the entries the user records, not all LeetCode submissions.
-- Personalized 7-day, 30-day and 90-day DSA roadmap generation, browser-local progress, account synchronization and JSON export.
-- Browser-only static code review heuristics for common loop, sorting and collection patterns.
-- Interview preparation self-assessment combining a DSA practice signal with user-entered ratings for CS fundamentals, project ownership, communication, mock interviews and resume alignment.
-- Timed mock interview practice with six original prompts, a pause/resume timer, structured reasoning notes, a five-dimension deterministic self-review rubric, and up to 20 browser-local sessions with JSON export. This is a practice aid, not AI evaluation.
-- Public Operations status page with live `/api/health` database ping, hourly scheduled status history, 24-hour success/latency summaries, and GitHub issue-based incident tracking/acknowledgement.
-- Progress reports with JSON/CSV export, print support and conservative next-milestone pace estimate when sufficient private history exists.
-- Cross-platform public profile summary for LeetCode, Codeforces and GitHub; Codeforces user data uses its public API, and GitHub languages/stars are explicitly sampled from up to 100 owner repositories.
+### Learning and interview tools
+- A shared, deterministic intelligence engine for normalized data, UTC activity windows, practice signals and recommendations.
+- An equal-weight practice foundation index covering problem volume, difficulty balance, topic breadth and recent consistency.
+- Evidence-linked recommendations and lower solved-count topic candidates.
+- Personalized 7-, 30- and 90-day editable roadmap generation, with local progress and account synchronization.
+- Static code-pattern heuristics for common loops, sorting and collection patterns.
+- Interview-preparation self-assessment using user-entered ratings.
+- Timed mock interview practice with original prompts, pause/resume timer, structured notes, a five-dimension deterministic self-review rubric and browser-local history.
 
-## Metric and feature limitations
+### Developer and account workspace
+- Public profile overview for LeetCode, Codeforces and GitHub.
+- Account registration, login/logout, password-reset flow and saved LeetCode username.
+- HttpOnly-cookie sessions, password hashing and owner-scoped private records.
+- Account JSON export, formula-safe CSV export and paginated Code Vault export.
+- Transaction-backed account deletion with a record-count verification receipt.
+- Optional one-time Paste Vault handoff integration.
+- Contact request persistence and public Operations health/incident view.
 
-LeetMetric deliberately labels derived metrics and heuristics:
+> Availability depends on configuration and upstream provider responses. See [limitations](#data-integrity-and-known-limitations) and the [feature index](https://leetmetric-sooty.vercel.app/features.html).
 
-- The public LeetCode GraphQL endpoint is an upstream dependency, not a guaranteed versioned API. Fields can be partial or change. Profile responses include freshness metadata and may serve a clearly labelled cached snapshot for up to one hour during transient upstream failures.
-- Public calendar counts are submissions, not unique accepted problems or exact time spent studying.
-- Topic tags overlap and lower solved counts are directional coverage candidates, not proof of weak mastery.
-- The practice foundation index is a limited learning signal, not an employer score or hiring prediction.
-- The roadmap creates an editable topic plan, not a curated list of guaranteed problem links. Progress can be stored locally or synchronized to the signed-in account when its saved LeetCode username matches.
-- The Code Review Lab is static pattern matching, not an AST-based compiler, AI code reviewer, execution sandbox or correctness proof. Snippets stay in the browser and are not submitted to LeetMetric APIs.
-- Interview self-assessment ratings are user-entered and saved in the current browser.
-- Next-milestone timing is a linear estimate only when snapshots span at least 7 days and show positive net growth. It can change as pace changes.
-- Private history is returned only to the authenticated account that owns the selected LeetCode username.
-- First-attempt success, per-problem retries and time-to-solve are not inferred from the current public profile response. Optional attempt and time analytics are based only on values voluntarily recorded in the private revision journal.
-- Codeforces and GitHub profile lookups are read-only public username lookups, not OAuth identity verification. GitHub profile endpoints are subject to GitHub public API rate limits.
+## How LeetMetric differs
+
+The product is intentionally focused on using analytics to drive a personal learning loop. The comparison below is based on publicly documented capabilities of the referenced products, not a claim that one product is universally better.
+
+| Product | Primary strength | Distinctive capabilities | LeetMetric opportunity |
+|---|---|---|---|
+| **Codolio** | Broad coding workspace and developer portfolio | Multi-platform question tracker, linked notes, sheets/custom lists, company kits, profile verification/C-Score, event tracker and browser extension. | Go deeper on personal performance interpretation: transparent metric methodology, private historical snapshots, longitudinal trends and recommendations grounded in the user's measured profile. |
+| **CPTracker** | Problem-level time tracking | Timed attempts, tried/solved states, time by difficulty/topic and faster/slower topic insights. | Complement public profile metrics with robust user-owned practice history; consider explicit timer/attempt capture rather than inferring time from public submissions. |
+| **LeetMetric** | Analytics-led DSA progress workspace | Public profile analytics, comparison, snapshots, goals, revision journal, deterministic intelligence, roadmaps, reports and developer summary. | Build defensible, longitudinal learning insights and reduce manual tracking friction without overstating data quality. |
+
+LeetMetric does **not** currently replace every capability in those products. Codolio's documented breadth around collaborative sheets, company-wise kits, profile verification and its extension is a meaningful benchmark; CPTracker's attempt-level time tracking highlights a data gap that public LeetCode profile APIs do not solve. The strongest strategy is to build a differentiated product rather than copy every feature.
+
+### Competitive references
+- [Codolio feature overview](https://codolio.com/help-center/article/key-features-overview)
+- [Codolio profile tracker](https://codolio.com/help-center/article/building-your-ultimate-portfolio-profile-tracker)
+- [Codolio question tracker](https://codolio.com/help-center/article/question-tracker)
+- [Codolio sheets](https://codolio.com/help-center/article/sheets-in-codolio)
+- [Codolio event tracker](https://codolio.com/help-center/article/event-tracker)
+- [CPTracker](https://www.cptracker.org/)
+
+## Product direction: how LeetMetric can become exceptional
+
+The goal should not be “more cards on a dashboard”. It should be **better decisions from trustworthy evidence**. These are the highest-leverage product bets, ordered by value and dependency.
+
+### 1. Make practice analytics genuinely longitudinal
+- Add attempt-level events through an explicit user workflow or browser extension: started, ran, submitted, verdict, language, elapsed time and notes.
+- Show solve-time distributions by difficulty and topic, retry patterns, time-to-acceptance and trends over comparable periods.
+- Distinguish automatically observed data from manually entered data and profile-derived estimates.
+- Build an event model with idempotency keys, source attribution, timezone-aware timestamps and retention controls.
+
+### 2. Upgrade recommendations from counters to learning plans
+- Topic mastery should combine problem exposure, difficulty, recency, revision outcomes and (when available) time/attempt history.
+- Use confidence intervals / minimum sample thresholds; do not label a topic “weak” from a handful of problems.
+- Explain every recommendation with the exact evidence and the action it suggests.
+- Turn revision mistakes into spaced review scheduling, with editable intervals and completion outcomes.
+
+### 3. Build a first-class problem knowledge base
+- Add a problem catalogue with stable platform + problem identifiers, canonical URLs, difficulty, tags and source attribution.
+- Support personal lists, reusable pattern notes, linked problems, imports and deduplication.
+- Add a browser extension only after a safe permission model and reliable problem identity mapping are designed.
+- Keep private notes private and make public sharing an explicit action.
+
+### 4. Improve the developer identity layer
+- Add explicit provider verification rather than treating a username lookup as ownership proof.
+- Expand platform coverage only where reliable, permitted data sources exist.
+- Provide a public profile with source timestamps, verified/unverified badges, project links and shareable evidence.
+- Avoid composite scores that hide methodology; publish weights and limitations for any score or leaderboard.
+
+### 5. Raise reliability and product quality
+- Add API contract tests around upstream response changes and schema validation.
+- Monitor upstream error rates, cache age, p95 latency and rate-limit pressure.
+- Add database indexes from observed query patterns, migration discipline and retention jobs.
+- Strengthen accessibility, keyboard flows, empty/error/loading states and visual regression review.
+- Use feature flags and incremental releases; preserve stable public routes and user data during refactors.
+
+### Delivery sequence
+
+| Phase | Focus | Acceptance signal |
+|---|---|---|
+| **P0 — Trust** | API contracts, data provenance, cache/freshness UX, metric methodology and error states. | No fabricated values; provider failures are distinguishable from empty profiles; core journeys pass automated checks. |
+| **P1 — Learning telemetry** | Explicit attempt/timer capture and richer problem-level history. | A user can review tried and solved attempts with accurate duration and source metadata. |
+| **P2 — Adaptive revision** | Spaced repetition and evidence-backed personalized review queues. | Review schedule can be explained, edited, completed and evaluated over time. |
+| **P3 — Knowledge workspace** | Problem catalogue, linked notes, sheets, import/export and collaboration. | Problems deduplicate reliably and personal notes remain owner-scoped. |
+| **P4 — Ecosystem** | Extension, provider verification, deeper platform integrations and public profile. | Permissions are minimal, ownership is proven and platform data is attributed. |
+
+## Data integrity and known limitations
+
+LeetMetric deliberately separates **provider facts**, **user-entered records** and **derived signals**.
+
+- **Upstream dependency:** public LeetCode GraphQL is not a guaranteed versioned API. Fields may be partial, unavailable or change without notice.
+- **Freshness:** public profile lookups use bounded caching and can return a clearly labelled stale snapshot during transient upstream failure.
+- **Calendar semantics:** activity counts are submissions, not unique accepted problems, total practice time or complete attempt history.
+- **Topic semantics:** tags overlap. A lower solved count is only a directional coverage candidate and does not prove weak mastery.
+- **Practice index:** a limited, transparent learning signal—not an employer score, hiring prediction or validated readiness assessment.
+- **Roadmap:** generated topic plan that users can edit; it is not a verified list of curated problem URLs.
+- **Code Review Lab:** browser-only static pattern matching. It is not an AST compiler, AI reviewer, sandbox, correctness proof or complexity guarantee.
+- **Mock interviews:** deterministic practice and self-review, not AI evaluation or an assessment of actual interview performance.
+- **Attempt/time analytics:** public profile data does not provide reliable per-problem retries, first-attempt acceptance or time-to-solve. Optional aggregates use only the private entries users record.
+- **Developer lookups:** Codeforces and GitHub lookups are read-only public username queries, not proof that the profiles belong to the same person. GitHub repository language/star summaries sample up to 100 owner repositories.
+- **Integrations:** Paste Vault requires its own deployment and shared MongoDB configuration. Password recovery requires a verified email sender configuration.
+
+These boundaries are part of the product contract. Do not silently convert missing data into zero or describe estimates as verified facts.
 
 ## Architecture
 
-~~~text
+```text
 Browser
   |
   +-- Static HTML / CSS / Vanilla JavaScript
-  |     +-- intelligence-engine.js (shared deterministic calculations)
-  |     +-- page modules, theme and accessible UI states
+  |     +-- Public multi-page site
+  |     +-- Dashboard, comparison and learning tools
+  |     +-- Shared deterministic intelligence engine
   |
-  +-- Vercel Node.js Functions
+  +-- Vercel Node.js serverless functions
         +-- /api/leetcode/:username
         |     +-- LeetCode public GraphQL
-        |     +-- normalized profile, freshness metadata and bounded cache
+        |     +-- normalized response + bounded cache + freshness metadata
         |
         +-- /api/developer/:platform/:username
         |     +-- Codeforces public API / GitHub REST API
-        |     +-- allowlisted providers, timeout and bounded per-instance cache
         |
         +-- /api/auth/*
-        |     +-- bcryptjs password hashing
-        |     +-- JWT in HttpOnly cookie
+        |     +-- password hashing + HttpOnly JWT cookie
         |
-        +-- /api/workspace/* (shared catch-all handler)
-        |     +-- account profile, export and verified deletion
-        |     +-- daily snapshots, goals and private revisions
-        |     +-- saved DSA roadmaps with version-checked updates
-        |     +-- no-store MongoDB health check
+        +-- /api/workspace/*
+        |     +-- account profile, snapshots, goals, revisions, roadmaps
+        |     +-- exports, owner-scoped access and verified deletion
         |
         +-- /api/integrations/paste
-        |     +-- short-lived, single-use Paste Vault ticket
+        |     +-- short-lived single-use integration ticket
         |
         +-- /api/contact
-              +-- validated contact-message persistence
+              +-- validated contact request
                     |
                     v
-                 MongoDB
+                  MongoDB
+```
 
-The Code Review Lab does not execute user code. The shared intelligence engine is dependency-free and can be tested in Node.js while also being loaded by browser pages.
+The intelligence engine and Code Review Lab run in the browser. The Code Review Lab does not execute submitted code.
 
 ## Repository structure
 
-The repository separates public pages, browser assets, serverless handlers, backend services, tests and project documentation:
-
 ```text
 .
-├── pages/                 # Public HTML pages (21 routes)
+├── pages/                 # Static public and application pages
 ├── assets/
-│   ├── css/               # Shared and page-specific stylesheets
-│   ├── js/                # Browser JavaScript modules
-│   └── images/             # Favicon and preview artwork
-├── api/                   # Vercel serverless route handlers
+│   ├── css/               # Shared and page-specific styles
+│   ├── js/                # Browser modules and intelligence engine
+│   └── images/            # Favicon and preview artwork
+├── api/                   # Vercel serverless API handlers
 ├── server/
-│   ├── models/             # Mongoose schemas
-│   └── workspace/          # Authenticated workspace route logic
+│   ├── models/            # Mongoose data models
+│   └── workspace/         # Workspace route logic
 ├── tests/
-│   ├── contracts/          # HTML and asset contract checks
-│   ├── e2e/                 # Playwright browser journeys
-│   └── unit/                # Node.js unit tests
-├── scripts/                # Local test tooling
-├── docs/                   # Product roadmap and technical notes
-├── .github/workflows/      # CI and opt-in uptime monitor
+│   ├── contracts/         # HTML and asset contracts
+│   ├── e2e/               # Playwright browser journeys
+│   ├── integration/       # MongoDB integration coverage
+│   └── unit/              # Node.js unit tests
+├── scripts/               # Local and CI tooling
+├── docs/                  # Product roadmap and engineering notes
+├── .github/workflows/     # Quality CI and health monitoring
 ├── package.json
 ├── playwright.config.js
-└── vercel.json              # Public page and API route rewrites
+└── vercel.json
 ```
 
-The public URLs remain unchanged (for example, `/dashboard.html` and `/roadmap.html`). Vercel rewrites those paths to the HTML files under `pages/`; asset URLs are served from `/assets/`. This keeps existing links, sitemap entries and browser navigation stable while the source tree stays organized.
-
-## Technology
+## Technology stack
 
 | Layer | Technology |
 |---|---|
@@ -161,135 +241,141 @@ The public URLs remain unchanged (for example, `/dashboard.html` and `/roadmap.h
 | ODM | Mongoose |
 | Authentication | bcryptjs, jsonwebtoken, HttpOnly cookies |
 | LeetCode data | Public LeetCode GraphQL endpoint |
+| Developer data | Codeforces public API, GitHub REST API |
 | Hosting | Vercel |
-| Email recovery | Resend (optional, requires verified sender configuration) |
-| Testing | Node.js built-in test runner, Playwright, GitHub Actions |
+| Email recovery | Resend (optional, requires verified sender) |
+| Testing | Node.js built-in test runner, Playwright, axe-core |
+| CI | GitHub Actions |
 
 ## Run locally
 
 ### Prerequisites
-- Node.js 22 or later (required by the current Playwright browser-test toolchain)
-- npm
-- MongoDB Atlas cluster or a local MongoDB replica set (account deletion uses transactions)
-- Vercel CLI
+- Node.js 22 or later.
+- npm.
+- MongoDB Atlas or a local MongoDB replica set (transactions are used by account deletion).
+- Vercel CLI.
 
-### Installation
-~~~bash
+### Setup
+
+```bash
 git clone https://github.com/naitik2043/leetcode-stats-visualizer.git
 cd leetcode-stats-visualizer
 npm install
 cp .env.example .env
-~~~
+```
 
-Fill in the environment variables in .env, then start the local Vercel development server:
+Configure the required environment variables in `.env`, then run:
 
-~~~bash
+```bash
 npm run dev
-~~~
+```
 
 ### Environment variables
 
-| Variable | Required | Purpose |
+| Variable | Required for | Description |
 |---|---|---|
-| MONGODB_URI | Accounts, snapshots, goals, revisions and contact | MongoDB connection string |
-| JWT_SECRET | Account sessions | Random secret with at least 32 characters |
-| RESEND_API_KEY | Password reset emails | Resend API key |
-| EMAIL_FROM | Password reset emails | Verified sender address |
-| APP_URL | Recommended | Canonical public application URL |
-| PASTE_APP_URL | Paste Vault integration | Paste Vault origin |
-| UPSTASH_REDIS_REST_URL | Optional | Upstash Redis REST URL; MongoDB is the shared fallback |
-| UPSTASH_REDIS_REST_TOKEN | Optional | Upstash Redis server-side token |
+| `MONGODB_URI` | Account workspace, snapshots, goals, revisions and contact | MongoDB connection string. |
+| `JWT_SECRET` | Account sessions | Random secret with at least 32 characters. |
+| `RESEND_API_KEY` | Password recovery | Resend API key. |
+| `EMAIL_FROM` | Password recovery | Verified sender identity. |
+| `APP_URL` | Recommended | Canonical application URL. |
+| `PASTE_APP_URL` | Paste Vault handoff | Separate Paste Vault application origin. |
+| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST endpoint. |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Server-side Upstash token. |
 
-Generate a session secret locally:
+Generate a session secret:
 
-~~~bash
+```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-~~~
+```
 
-Never commit .env, MongoDB credentials, API keys or production secrets.
+Never commit `.env`, database credentials, API keys, reset tokens or production secrets.
 
-### MongoDB and account setup
-1. Create a database user scoped to the LeetMetric database.
-2. Set MONGODB_URI and a strong JWT_SECRET.
-3. Configure appropriate Atlas network access.
-4. Configure a verified Resend sender for password recovery.
-5. Configure PASTE_APP_URL only when the separate Paste Vault application is available and shares the intended MongoDB deployment.
+### Local quality checks
 
-## API reference
+```bash
+npm run check
+```
+
+For browser tests:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+For MongoDB integration tests, configure the test database and run:
+
+```bash
+npm run test:integration
+```
+
+## API overview
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /api/health | No-store application/database health check |
-| GET | /api/leetcode/:username | Public LeetCode profile analytics |
-| GET | /api/developer/:platform/:username | Public Codeforces or GitHub profile overview |
-| POST | /api/auth/signup | Create account |
-| POST | /api/auth/login | Start a session |
-| POST | /api/auth/logout | End a session |
-| GET | /api/auth/me | Current account |
-| POST | /api/auth/forgot-password | Request reset email |
-| POST | /api/auth/reset-password | Apply single-use password reset |
-| GET / POST | /api/user/profile | Read or save preferred LeetCode username |
-| DELETE | /api/user/account | Delete account and owned workspace data with a verification receipt |
-| GET | /api/user/export | Download private account JSON; add `?format=csv` for workspace CSV or `?section=codeVault&limit=10&cursor=...` for a Code Vault JSON page |
-| GET / POST | /api/roadmaps | List or create account-synchronized DSA roadmaps |
-| PATCH / DELETE | /api/roadmaps/:id | Update progress/title or delete an owned roadmap |
-| GET / POST | /api/analytics/snapshots | Read or save daily snapshots |
-| GET / POST | /api/goals | List or create goals |
-| DELETE | /api/goals/:id | Delete an owned goal |
-| GET / POST | /api/revisions | List or create private revision items |
-| PATCH / DELETE | /api/revisions/:id | Update or delete an owned revision item |
-| POST | /api/integrations/paste | Create a one-time Paste Vault launch URL |
-| POST | /api/contact | Store a validated contact request |
+| GET | `/api/health` | No-store application/database health check. |
+| GET | `/api/leetcode/:username` | Public LeetCode profile analytics. |
+| GET | `/api/developer/:platform/:username` | Public Codeforces or GitHub profile overview. |
+| POST | `/api/auth/signup` | Create an account. |
+| POST | `/api/auth/login` | Start a session. |
+| POST | `/api/auth/logout` | End a session. |
+| GET | `/api/auth/me` | Read current account. |
+| POST | `/api/auth/forgot-password` | Request a password-reset email. |
+| POST | `/api/auth/reset-password` | Consume a single-use password-reset token. |
+| GET / POST | `/api/user/profile` | Read or update preferred LeetCode username. |
+| DELETE | `/api/user/account` | Delete account and owned workspace data. |
+| GET | `/api/user/export` | Export private account JSON, CSV or paginated Code Vault data. |
+| GET / POST | `/api/roadmaps` | List or create account-synchronized roadmaps. |
+| PATCH / DELETE | `/api/roadmaps/:id` | Update progress/title or delete an owned roadmap. |
+| GET / POST | `/api/analytics/snapshots` | Read or save daily profile snapshots. |
+| GET / POST | `/api/goals` | List or create private goals. |
+| DELETE | `/api/goals/:id` | Delete an owned goal. |
+| GET / POST | `/api/revisions` | List or create private revision items. |
+| PATCH / DELETE | `/api/revisions/:id` | Update or delete an owned revision item. |
+| POST | `/api/integrations/paste` | Create a one-time Paste Vault launch URL. |
+| POST | `/api/contact` | Store a validated contact request. |
 
-The Developer Profile page calls a same-origin serverless adapter that retrieves public data from the official Codeforces API and GitHub REST API. The adapter allowlists providers, validates handles, applies timeouts, caches responses and isolates platform errors. No platform API secrets are required or stored by LeetMetric.
+## Engineering quality
 
-The intelligence, roadmap, code review, readiness and report calculations currently run in the browser; they do not require an AI API key.
+The repository includes:
+- JavaScript syntax checks and Node.js unit tests.
+- Static page and asset contract tests.
+- MongoDB replica-set integration tests for transaction cleanup, owner isolation, concurrent snapshot writes and optimistic roadmap updates.
+- Playwright Chromium journeys for core navigation, theme, code analysis, roadmap fallback, exports and sync conflicts.
+- axe-core WCAG 2.1 A/AA checks and responsive overflow checks at common phone, tablet and desktop widths.
+- GitHub Actions quality workflows and an hourly health-monitoring workflow with incident issue tracking.
 
-## Quality checks
-
-Run syntax, unit and static page-contract checks:
-
-~~~bash
-npm run check
-~~~
-
-Run Chromium browser, WCAG accessibility and responsive viewport tests:
-
-~~~bash
-npx playwright install chromium
-npm run test:e2e
-~~~
-
-The command performs JavaScript syntax checks, static HTML/asset contract checks and runs Node's built-in unit test suite. GitHub Actions uses Node.js 24 and runs these checks on pushes to main and feature branches and on pull requests targeting main. A separate CI job starts an ephemeral MongoDB 7 replica set and runs transaction, owner-isolation, concurrent daily-snapshot and optimistic-concurrency integration tests. The Chromium browser suite checks homepage navigation/theme, static code analysis, stale-roadmap fallback, authenticated dashboard export controls and roadmap cloud-sync conflicts. API responses are mocked in Playwright; the MongoDB integration job uses a real temporary database service, not production data.
-
-CI also runs `npm run test:integration` against an ephemeral MongoDB replica set. It exercises account-data transaction cleanup, owner isolation, concurrent daily-snapshot upserts, roadmap compare-and-set updates, MongoDB-backed shared rate limiting and profile-cache persistence. Playwright mocks API responses for account exports, roadmap conflicts, mock interviews and the Operations status page; it does not mutate a live production account. `axe-core` checks WCAG 2.1 A/AA rules on core product pages, while responsive tests check horizontal overflow at common phone, tablet and desktop widths. A visual-review job captures desktop and mobile screenshots for six important routes and uploads them as a 14-day CI artifact; pixel-diff baselines remain a manual review step. An hourly GitHub Actions monitor checks the canonical production health endpoint by default, stores privacy-safe history on a non-deploying `ops-metrics` branch, opens an incident issue on failure and closes it after a successful recovery check. A repository owner, member or collaborator can acknowledge an incident by commenting `/ack`. Optional `LEETMETRIC_HEALTHCHECK_URL` and `OPS_ALERT_WEBHOOK_URL` secrets override the defaults; neither is required for monitoring to run. Public profile lookups and state-changing workspace/auth/contact routes use IP-hashed rate-limit buckets. Atomic MongoDB counters and TTL-backed public-profile cache records provide cross-instance coordination without requiring a separate Redis service. Upstash Redis is an optional accelerator. If Redis is absent or unavailable, MongoDB remains the shared provider; bounded process-local fallbacks are used only when shared storage cannot be reached. Cache keys are hashed, payloads are size-limited and all shared records expire automatically.
-
-## Roadmap
-
-The maintained implementation roadmap lives in `docs/PRODUCT-ROADMAP.md`. Remaining work that needs external services or dedicated infrastructure includes AI-assisted coaching (AI provider credentials), secure code execution (isolated sandbox infrastructure), company question banks and further platform integrations where stable permitted data sources exist. Screenshot captures are available as CI review artifacts; pixel-diff baselines still require explicit human review.
+Run `npm run check` before submitting changes. Run the relevant browser and integration suites when changing those areas. CI uses test services and mocked API responses for browser journeys; it should not mutate production user accounts.
 
 ## Security and privacy
 
 - Never ask for LeetCode passwords, session cookies or access tokens.
 - Keep secrets on the server and out of browser bundles.
-- Validate user input before persistence or upstream requests.
-- Do not expose password hashes, reset tokens or private session values in responses.
-- Use shared rate limiting and abuse monitoring before scaling public registration.
-- Review Privacy Policy (privacy.html) and Terms of Use (terms.html).
+- Validate usernames and request payloads before persistence or upstream calls.
+- Keep private records owner-scoped and never expose password hashes or reset tokens.
+- Use bounded caches, timeouts and rate limits around upstream services.
+- Keep account export and deletion explicit and user-initiated.
+- Review the [Privacy Policy](https://leetmetric-sooty.vercel.app/privacy.html) and [Terms of Use](https://leetmetric-sooty.vercel.app/terms.html).
 
 ## Contributing
 
-Focused pull requests are welcome. Include context, reproduction steps, test output and screenshots for visible UI changes. Keep feature documentation aligned with the shipped implementation.
+Focused pull requests are welcome. Please include:
+1. Context and the user problem being solved.
+2. Reproduction steps for bugs.
+3. Relevant test output.
+4. Screenshots or a short recording for visual changes.
+5. Documentation updates when behavior or limitations change.
 
-## Maintainer and contributor
+Keep the product roadmap and feature claims synchronized with shipped behavior.
 
-This project is maintained and listed under a single contributor:
+## Maintainer
 
-- **Naitik Gupta** — GitHub: [@naitik2043](https://github.com/naitik2043)
+**Naitik Gupta** · [@naitik2043](https://github.com/naitik2043)
 
 ## License
 
-MIT. See LICENSE.
+MIT. See [LICENSE](LICENSE).
 
 ## Disclaimer
 
