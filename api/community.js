@@ -110,7 +110,11 @@ module.exports = async function communityHandler(req, res) {
       profile.githubVerifiedAt = new Date();
       profile.verificationTokenHash = "";
       profile.verificationExpiresAt = null;
-      await profile.save();
+      try { await profile.save(); }
+      catch (error) {
+        if (error && error.code === 11000) return json(res, 409, { error: "This GitHub profile is already linked to another LeetMetric account." });
+        throw error;
+      }
       return json(res, 200, { message: "GitHub profile ownership verified.", profile: {
         githubUsername: profile.githubUsername, githubVerifiedAt: profile.githubVerifiedAt, isPublic: false
       } });
