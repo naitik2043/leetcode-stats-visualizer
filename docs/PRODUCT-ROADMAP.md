@@ -127,3 +127,15 @@ Every release should pass:
 6. No secrets, LeetCode credentials, reset tokens or private session data in frontend code or logs.
 7. Documentation that distinguishes shipped behavior from planned work.
 8. No production deployment unless explicitly requested.
+
+
+## Shipped follow-on release: coach, contest and community foundations
+
+- [x] Authenticated, rate-limited AI DSA Coach endpoint using a server-side OpenAI-compatible provider configuration.
+- [x] Private company preparation packs with owner-scoped CRUD and optimistic concurrency.
+- [x] LeetCode/Codeforces contest history analysis with transparent descriptive metrics.
+- [x] GitHub profile ownership verification using expiring public-bio challenge tokens.
+- [x] Opt-in verified public leaderboard with minimal public fields and unpublish support.
+- [x] Chrome Manifest V3 quick capture from a LeetCode problem page into the dashboard revision form.
+
+Boundaries: the AI Coach requires provider configuration and does not execute code; company packs are user-curated, not official company question banks; the extension captures only the current problem page's title/URL/difficulty; the public leaderboard is opt-in and uses saved profile snapshots. Community posts, direct messages and comments remain out of scope until abuse reporting and moderation are designed.
