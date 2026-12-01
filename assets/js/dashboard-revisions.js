@@ -3,6 +3,7 @@
   const list = document.getElementById("revision-list");
   const statusBox = document.getElementById("revision-status");
   const count = document.getElementById("revision-count");
+  const intelligenceBox = document.getElementById("revision-intelligence");
   let savedUsername = "";
   let items = [];
   let submitting = false;
@@ -117,11 +118,54 @@
     return payload;
   }
 
+  function renderInsights() {
+    if (!intelligenceBox) return;
+    intelligenceBox.replaceChildren();
+    if (!savedUsername) return;
+    const engine = window.LeetMetricIntelligence;
+    if (!engine || typeof engine.analyzeRevisionHistory !== "function") return;
+    const analysis = engine.analyzeRevisionHistory(items);
+    const stats = analysis.behavior;
+    const cards = element("div", "revision-intelligence-grid");
+    const metrics = [
+      ["DUE REVIEWS", analysis.counts.due],
+      ["MASTERED", analysis.counts.mastered],
+      ["TIMED PRACTICE", formatDuration(stats.trackedSeconds)],
+      ["AVG ATTEMPTS", stats.averageAttemptsBeforeAccepted === null ? "—" : stats.averageAttemptsBeforeAccepted]
+    ];
+    metrics.forEach(([label, value]) => {
+      const card = element("div", "revision-insight-card");
+      card.append(element("span", "revision-insight-label", label));
+      card.append(element("strong", "revision-insight-value", String(value)));
+      cards.append(card);
+    });
+    intelligenceBox.append(cards);
+
+    const details = element("div", "revision-intelligence-details");
+    const mistake = analysis.topMistake
+      ? "Most recorded mistake: " + analysis.topMistake.type.replace(/-/g, " ") + " (" + analysis.topMistake.count + ")."
+      : "Add revision notes to begin identifying recurring mistake patterns.";
+    details.append(element("p", "", mistake));
+    if (analysis.topicSignals.length) {
+      const topics = analysis.topicSignals.slice(0, 3).map((topic) =>
+        topic.topic + " · " + topic.records + " record(s), " + topic.due + " due"
+      ).join("  |  ");
+      details.append(element("p", "", "Journal topics: " + topics));
+    }
+    if (analysis.recommendations.length) {
+      const recommendation = analysis.recommendations[0];
+      details.append(element("p", "revision-insight-recommendation", recommendation.title + ": " + recommendation.detail));
+    }
+    details.append(element("p", "revision-insight-disclaimer", analysis.disclaimer));
+    intelligenceBox.append(details);
+  }
+
   function render() {
     if (!list) return;
     list.replaceChildren();
     const dueCount = items.filter((item) => reviewState(item) === "due").length;
     if (count) count.textContent = dueCount + " DUE · " + items.length + " ITEMS";
+    renderInsights();
 
     if (!savedUsername) {
       list.append(element("p", "workspace-empty-state", "Save a preferred LeetCode profile to start a private revision queue."));
