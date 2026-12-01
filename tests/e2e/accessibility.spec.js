@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const PUBLIC_PAGES = ["/", "/features.html", "/roadmap.html", "/code-lab.html"];
+const PUBLIC_PAGES = ["/", "/features.html", "/roadmap.html", "/code-lab.html", "/mock-interview.html", "/operations.html"];
 const VIEWPORT_WIDTHS = [360, 390, 768, 1024, 1440];
 
 test("core public pages have no WCAG 2.1 A/AA axe violations", async ({ page }) => {
