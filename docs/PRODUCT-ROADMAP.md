@@ -96,18 +96,21 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Add optional Upstash Redis acceleration for rate limiting and shared profile caching, with MongoDB as the shared fallback and bounded in-memory limiting as the final fail-open path.
 
 ### P2 — AI-assisted learning and interview preparation
-- [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes; requires an AI provider and server-side credential.
-- [ ] Add AI explanations with citations to the exact metrics used and a clear AI-generated label; requires an AI provider and server-side credential.
+- [x] Add an authenticated, consent-gated server-side AI DSA Coach with configurable OpenAI-compatible provider and Socratic hints. It responds to explicit user prompts and does not automatically read private analytics or revisions.
+- [ ] Add an optional, separately consented context-sharing layer that grounds coach suggestions in selected saved analytics/revision notes and cites the exact metrics used.
+- [ ] Add AI explanations with citations to exact stored metrics and a clear AI-generated label; the current coach provides prompt-driven explanations without automatic account-data grounding.
 - [ ] Add verified problem test execution in an isolated sandbox; requires separately provisioned sandbox infrastructure and must never run untrusted code in the main API process.
 - [x] Add timed browser-local mock interview practice with original prompts, structured answer notes, a deterministic self-review rubric, recent-session history and JSON export. This does not claim AI evaluation.
-- [ ] Add company-specific preparation only with a maintained, licensed or otherwise reliable question data source.
+- [x] Add private user-curated company/role preparation packs with problem status tracking and export. These are not official employer question banks.
+- [ ] Add official company-specific question collections only with a maintained, licensed or otherwise reliable question data source.
 
 ### P3 — Developer ecosystem
 - [ ] Extend the existing Codeforces/GitHub public profile overview with deeper historical and repository analytics where platform limits permit.
 - [ ] Add CodeChef, AtCoder and GeeksforGeeks integrations where stable public APIs or permitted data sources exist.
-- [ ] Add profile ownership verification and explicit connection/disconnection controls; requires provider-specific proof or OAuth credentials.
+- [x] Add GitHub ownership verification using a short-lived public-bio challenge, plus explicit opt-in publication and unpublish controls. LeetCode and Codeforces usernames remain public lookups, not verified ownership.
 - [ ] Build a unified developer profile with source attribution and duplicate-problem handling.
-- [ ] Add public challenges, leaderboards and social features only with moderation, reporting and privacy controls.
+- [x] Add an opt-in, minimal verified-GitHub leaderboard with explicit publication and unpublish controls.
+- [ ] Add public challenges, posts, comments and direct messages only after moderation, reporting and privacy controls are designed.
 
 ### Platform evolution
 - [ ] Migrate the static frontend to React + Vite in incremental route-sized steps after parity tests exist.
