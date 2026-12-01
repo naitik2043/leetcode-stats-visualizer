@@ -22,7 +22,7 @@ test("core public pages have no WCAG 2.1 A/AA axe violations", async ({ page }) 
         id: item.id,
         impact: item.impact,
         description: item.description,
-        targets: item.nodes.map((node) => node.target)
+        targets: item.nodes.map((node) => ({ selectors: node.target, failureSummary: node.failureSummary, checks: node.any.map((check) => check.data) }))
       }));
     });
     expect(violations, route + " accessibility violations").toEqual([]);
