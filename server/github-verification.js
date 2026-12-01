@@ -22,7 +22,7 @@ function createVerificationChallenge(now = new Date(), ttlMs = 15 * 60 * 1000) {
 function verifyChallenge({ token, tokenHash, expiresAt, profileBio, now = new Date() } = {}) {
   const current = now instanceof Date ? now : new Date(now);
   const expiry = expiresAt instanceof Date ? expiresAt : new Date(expiresAt);
-  if (!token || typeof token !== "string" || typeof tokenHash !== "string" ||
+  if (typeof token !== "string" || !/^leetmetric-verify:[a-f0-9]{36}$/.test(token) || typeof tokenHash !== "string" ||
       Number.isNaN(current.getTime()) || Number.isNaN(expiry.getTime()) || expiry <= current) return false;
   if (typeof profileBio !== "string" || !profileBio.includes(token)) return false;
   const actual = Buffer.from(hashChallenge(token), "hex");
