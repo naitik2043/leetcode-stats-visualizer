@@ -18,7 +18,8 @@ function cleanText(value, label, max, required = false) {
 function normalizeItem(item = {}) {
   const title = cleanText(item.title, "Problem title", 120, true);
   const problemUrl = cleanText(item.problemUrl, "Problem URL", 250);
-  const difficulty = DIFFICULTIES.has(item.difficulty) ? item.difficulty : "Medium";
+  const difficulty = item.difficulty === undefined ? "Medium" : item.difficulty;
+  if (!DIFFICULTIES.has(difficulty)) throw invalid("Choose Easy, Medium or Hard difficulty.");
   const topic = cleanText(item.topic, "Topic", 60);
   const status = item.status === undefined ? "todo" : item.status;
   if (!STATUSES.has(status)) throw invalid("Choose a valid problem status.");
@@ -30,6 +31,7 @@ function normalizePack(input = {}) {
   const role = cleanText(input.role || "Software Engineer", "Role", 60, true);
   const title = cleanText(input.title, "Pack title", 100, true);
   const description = cleanText(input.description, "Description", 500);
+  if (input.items !== undefined && !Array.isArray(input.items)) throw invalid("Problems must be provided as an array.");
   const items = Array.isArray(input.items) ? input.items.map(normalizeItem) : [];
   if (items.length > 100) throw invalid("A preparation pack can contain at most 100 problems.");
   return { company, role, title, description, items };
