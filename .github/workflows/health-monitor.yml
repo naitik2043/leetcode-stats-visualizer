@@ -74,10 +74,14 @@ jobs:
         shell: bash
         run: |
           git fetch origin ops-metrics:refs/remotes/origin/ops-metrics || true
-          git checkout --orphan ops-metrics
-          git rm -rf . >/dev/null 2>&1 || true
-          if git show-ref --verify --quiet refs/remotes/origin/ops-metrics; then git checkout origin/ops-metrics -- docs/ops-history.json; fi
-          mkdir -p docs; cp "$RUNNER_TEMP/ops-history.json" docs/ops-history.json
+          if git show-ref --verify --quiet refs/remotes/origin/ops-metrics; then
+            git checkout -B ops-metrics origin/ops-metrics
+          else
+            git checkout --orphan ops-metrics
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p docs
+          cp "$RUNNER_TEMP/ops-history.json" docs/ops-history.json
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/ops-history.json
           if git diff --cached --quiet; then echo "No metric changes to publish."; exit 0; fi
