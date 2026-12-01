@@ -16,5 +16,10 @@ const developerProfileSchema = new mongoose.Schema({
 }, { timestamps: true, versionKey: false });
 
 developerProfileSchema.index({ isPublic: 1, githubVerifiedAt: 1, totalSolved: -1, contestRating: -1 });
+developerProfileSchema.index({ githubUsername: 1 }, {
+  unique: true,
+  partialFilterExpression: { githubVerifiedAt: { $type: "date" } },
+  name: "one_verified_github_identity"
+});
 
 module.exports = mongoose.models.DeveloperProfile || mongoose.model("DeveloperProfile", developerProfileSchema);
