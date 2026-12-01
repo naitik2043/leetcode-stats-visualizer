@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><meta name="description" content="Opt into LeetMetric's verified developer leaderboard and public coding progress directory."><script src="/assets/js/theme-init.js"></script><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Community Leaderboard | LeetMetric</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/community.css"></head>
+<body><div id="site-header"></div><main class="page-main community-page">
+<section class="page-hero"><div class="page-kicker">OPT-IN DEVELOPER COMMUNITY</div><h1 class="page-title">Make progress visible.<br><span style="color:var(--page-accent)">Keep control of it.</span></h1><p class="page-lead">Join a public leaderboard only after proving GitHub profile ownership. Publishing is optional and can be turned off at any time.</p></section>
+<section class="community-layout">
+<article class="community-card"><div class="page-kicker">PROFILE OWNERSHIP</div><h2>Verify your GitHub account</h2><p class="community-help">We verify control by asking you to temporarily add a one-time challenge to your public GitHub profile bio. No OAuth permission or GitHub password is requested.</p>
+<form id="verification-start" class="community-form"><label>GITHUB USERNAME<input id="verify-github" maxlength="39" autocomplete="off" required placeholder="your-github-handle"></label><button class="primary-button" type="submit">Generate verification challenge</button></form>
+<div id="verification-challenge" class="verification-challenge" hidden><label for="challenge-token">TEMPORARY CHALLENGE · EXPIRES IN 15 MINUTES</label><code id="challenge-token"></code><button id="copy-challenge" type="button" class="secondary-button">Copy challenge</button><p>Add the exact token to your GitHub public bio, save it, then click Verify ownership below. Remove it after verification.</p></div>
+<button id="verify-ownership" type="button" class="secondary-button" hidden>Verify ownership</button>
+<p id="verification-status" role="status" aria-live="polite" class="community-status"></p>
+</article>
+<article class="community-card"><div class="page-kicker">PUBLIC VISIBILITY</div><h2>Publish your profile</h2><p class="community-help">Only verified GitHub profiles can join. The leaderboard shows your display name, verified GitHub handle, saved LeetCode username and latest recorded solved count.</p>
+<form id="publish-profile" class="community-form"><label>DISPLAY NAME<input id="public-display-name" maxlength="80" placeholder="How should you appear?"></label><label>SHORT BIO<textarea id="public-bio" maxlength="240" rows="3" placeholder="What are you learning or building?"></textarea></label><button id="publish-button" class="primary-button" type="submit">Publish to leaderboard</button></form>
+<button id="unpublish-button" class="secondary-button" type="button">Make my profile private</button>
+<p id="publish-status" role="status" aria-live="polite" class="community-status"></p>
+<div id="my-profile-state" class="my-profile-state">Sign in to manage publication settings.</div>
+</article>
+</section>
+<section class="leaderboard-section"><div class="leaderboard-heading"><div><div class="page-kicker">COMMUNITY LEADERBOARD</div><h2>Verified developers</h2></div><button id="refresh-leaderboard" type="button" class="secondary-button">Refresh</button></div><p class="leaderboard-note">Opt-in profiles only · Ranked by latest recorded solved-problem count · Up to 50 entries.</p><div id="leaderboard-list" class="leaderboard-list"><p class="workspace-empty-state">Loading the public leaderboard…</p></div></section>
+<p class="community-disclaimer">Publishing is optional. Your email, private revision notes, goals, passwords and account activity are never included. Rankings are a simple ordering of saved public LeetCode snapshots, not an official competition or verified assessment of skill. Report/contact moderation and social posting are not part of this release.</p>
+</main><div id="site-footer"></div><script src="/assets/js/site.js" defer></script><script src="/assets/js/community.js" defer></script></body></html>
