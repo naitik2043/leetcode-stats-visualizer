@@ -48,8 +48,8 @@ function scheduleReview(current = {}, qualityInput, nowInput = new Date()) {
     lastReviewQuality: quality,
     lastReviewedAt: now,
     nextReviewAt,
-    status: quality < 3 ? "queued" : nextRepetitions >= 3 ? "mastered" : "reviewing",
-    reviewedAt: quality >= 3 && nextRepetitions >= 3 ? now : null
+    status: quality < 3 ? "queued" : "reviewing",
+    reviewedAt: null
   };
 }
 
