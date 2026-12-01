@@ -44,6 +44,7 @@ function normalizeRevisionCreate(body = {}) {
   const mistakeType = typeof body.mistakeType === "string" ? body.mistakeType : "other";
   const attemptsBeforeAccepted = normalizeOptionalInteger(body.attemptsBeforeAccepted, "Attempts before accepted", 1, 100);
   const timeSpentMinutes = normalizeOptionalInteger(body.timeSpentMinutes, "Time spent", 1, 600);
+  const timeSpentSeconds = normalizeOptionalInteger(body.timeSpentSeconds, "Timer seconds", 0, 36000);
   const notes = typeof body.notes === "string" ? body.notes.trim() : "";
 
   if (title.length < 2 || title.length > 120) throw invalid("Problem title must be between 2 and 120 characters.");
@@ -60,6 +61,7 @@ function normalizeRevisionCreate(body = {}) {
     mistakeType,
     attemptsBeforeAccepted,
     timeSpentMinutes,
+    timeSpentSeconds: timeSpentSeconds ?? 0,
     notes
   };
 }
@@ -86,6 +88,9 @@ function normalizeRevisionUpdate(body = {}, current = {}, options = {}) {
   }
   if (Object.prototype.hasOwnProperty.call(body, "timeSpentMinutes")) {
     update.timeSpentMinutes = normalizeOptionalInteger(body.timeSpentMinutes, "Time spent", 1, 600);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "timeSpentSeconds")) {
+    update.timeSpentSeconds = normalizeOptionalInteger(body.timeSpentSeconds, "Timer seconds", 0, 36000);
   }
   if (Object.prototype.hasOwnProperty.call(body, "mistakeType")) {
     if (!MISTAKE_TYPES.has(body.mistakeType)) throw invalid("Choose a valid revision category.");
