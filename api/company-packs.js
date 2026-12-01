@@ -14,7 +14,7 @@ module.exports = async function companyPacksHandler(req, res) {
     return json(res, 405, { error: "Method not allowed." });
   }
   if (req.method === "POST" && !enforceSameOrigin(req, res)) return;
-  if (req.method === "POST" && !await rateLimitShared(req, res, "company-packs-write", 30, 60 * 60 * 1000)) return;
+  if (!await rateLimitShared(req, res, req.method === "POST" ? "company-packs-write" : "company-packs-read", req.method === "POST" ? 30 : 120, 60 * 60 * 1000)) return;
   try {
     await connectToDatabase();
     const user = await getSessionUser(req);
