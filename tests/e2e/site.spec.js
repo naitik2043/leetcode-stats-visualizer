@@ -34,7 +34,14 @@ test("homepage navigation and light/dark theme preference work", async ({ page }
   await page.goto("/");
   await expect(page).toHaveTitle(/LeetMetric/);
   await expect(page.getByRole("main")).toBeVisible();
-  await expect(page.locator(".desktop-nav").getByRole("link", { name: "Intelligence" })).toBeVisible();
+  const navToggle = page.locator(".site-menu-toggle");
+  await expect(navToggle).toBeVisible();
+  await navToggle.click();
+  await expect(page.locator("#site-navigation-panel")).toBeVisible();
+  await expect(page.locator("#site-navigation-panel").getByRole("link", { name: "Performance intelligence" })).toBeVisible();
+  await expect(page.locator("#site-navigation-panel").getByRole("link", { name: "Mock interview" })).toBeVisible();
+  await navToggle.click();
+  await expect(page.locator("#site-navigation-panel")).toBeHidden();
 
   const themeButton = page.locator("[data-theme-toggle]");
   await expect(themeButton).toHaveAttribute("aria-label", "Switch to light mode");
@@ -114,14 +121,14 @@ test("shared footer exposes grouped navigation, legal links and accessible back-
 test("mobile navigation opens and closes with Escape and link selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const button = page.locator(".mobile-menu-button");
+  const button = page.locator(".site-menu-toggle");
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
   await page.keyboard.press("Escape");
   await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
   await button.click();
-  await page.locator(".desktop-nav a[href='/features.html']").click();
+  await page.locator("#site-navigation-panel a[href='/features.html']").click();
   await expect(page).toHaveURL(/features\.html$/);
   await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
 });
@@ -147,6 +154,7 @@ test("tablet navigation uses the compact menu instead of squeezing desktop links
   await expect(button).toBeVisible();
   await button.click();
   await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
-  await expect(page.locator(".desktop-nav a")).toHaveCount(6);
-  await expect(page.locator(".desktop-nav a").filter({ hasText: "Practice" })).toBeVisible();
+  await expect(page.locator("#site-navigation-panel")).toBeVisible();
+  await expect(page.locator("#site-navigation-panel .site-menu-group")).toHaveCount(4);
+  await expect(page.locator("#site-navigation-panel").getByRole("link", { name: "Code Vault" })).toBeVisible();
 });
