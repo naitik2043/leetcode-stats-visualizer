@@ -69,8 +69,14 @@ async function readSharedProfileCache(namespace, key, options = {}) {
 
   let raw = await executeRedisCommand(["GET", redisKey], options);
   if (typeof raw !== "string") {
-    const sharedRecord = await readProfileCacheRecord(redisKey);
-    raw = sharedRecord ? sharedRecord.payload : null;
+    try {
+      const sharedRecord = await readProfileCacheRecord(redisKey);
+      raw = sharedRecord ? sharedRecord.payload : null;
+    } catch {
+      // Shared MongoDB storage is an optional optimization. Upstream fetches
+      // and bounded per-instance caches remain available during DB outages.
+      raw = null;
+    }
   }
   if (typeof raw !== "string" || Buffer.byteLength(raw, "utf8") > MAX_CACHE_VALUE_BYTES) return null;
 
@@ -114,7 +120,13 @@ async function writeSharedProfileCache(namespace, key, value, ttlSeconds, option
     options
   );
   if (result === "OK") return true;
-  return writeProfileCacheRecord(redisKey, serialized, ttl, envelope.cachedAtMs);
+  try {
+    return await writeProfileCacheRecord(redisKey, serialized, ttl, envelope.cachedAtMs);
+  } catch {
+    // Do not make an otherwise successful public profile response fail merely
+    // because an optional shared cache could not be reached.
+    return false;
+  }
 }
 
 module.exports = {
