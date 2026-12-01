@@ -20,7 +20,7 @@ function publicPayload(profile) {
 }
 async function getGithubBio(username) {
   const response = await fetch("https://api.github.com/users/" + encodeURIComponent(username), {
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10" },
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "LeetMetric-GitHub-Ownership-Verification" },
     signal: AbortSignal.timeout(8000)
   });
   const body = await response.json().catch(() => ({}));
@@ -33,6 +33,7 @@ async function getGithubBio(username) {
 module.exports = async function communityHandler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") {
+    if (!await rateLimitShared(req, res, "community-read", 120, 60 * 60 * 1000)) return;
     try {
       await connectToDatabase();
       if (String(req.query && req.query.mine || "") === "1") {
