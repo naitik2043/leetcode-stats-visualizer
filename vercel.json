@@ -170,7 +170,8 @@
       "feat/reliability-export-a11y": false,
       "ops-metrics": false,
       "feat/professional-site-experience": false,
-      "fix/responsive-navigation-density": false
+      "fix/responsive-navigation-density": false,
+      "feat/global-navigation-account-menu": false
     }
   }
 }
