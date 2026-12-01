@@ -114,3 +114,13 @@ test("new product pages, API rewrites and browser extension files are present", 
   assert.match(coachApi, /rateLimitShared/);
   assert.doesNotMatch(coachApi, /res\.status\(200\)\.json\(\{[^}]*apiKey/i);
 });
+
+test("verified community directory never exposes challenge storage fields", () => {
+  const source = fs.readFileSync(path.join(root, "api/community.js"), "utf8");
+  assert.match(source, /find\(\{ isPublic: true, githubVerifiedAt: \{ \$ne: null \} \}\)/);
+  assert.match(source, /select\("githubUsername githubVerifiedAt displayName bio leetcodeUsername totalSolved contestRating sourceUpdatedAt updatedAt"\)/);
+  assert.match(source, /githubVerifiedAt/);
+  const model = fs.readFileSync(path.join(root, "server/models/DeveloperProfile.js"), "utf8");
+  assert.match(model, /one_verified_github_identity/);
+  assert.match(model, /partialFilterExpression/);
+});
