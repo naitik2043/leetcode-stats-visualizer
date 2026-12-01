@@ -9,6 +9,11 @@ class ContestDataError extends Error {
 function validateHandle(handle) {
   if (!HANDLE.test(String(handle || ""))) throw new ContestDataError("Enter a valid Codeforces handle.", 400, "INVALID_HANDLE");
 }
+function nullableNumber(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
 function normalizeContestHistory(payload, username) {
   if (!payload || payload.status !== "OK" || !Array.isArray(payload.result)) {
     const comment = String(payload && payload.comment || "");
@@ -22,9 +27,9 @@ function normalizeContestHistory(payload, username) {
       contestName: String(row.contestName || "Codeforces contest").slice(0, 160),
       date: new Date(Number(row.ratingUpdateTimeSeconds) * 1000).toISOString(),
       rank: Number.isSafeInteger(Number(row.rank)) && Number(row.rank) > 0 ? Number(row.rank) : null,
-      oldRating: Number.isFinite(Number(row.oldRating)) ? Number(row.oldRating) : null,
-      newRating: Number.isFinite(Number(row.newRating)) ? Number(row.newRating) : null,
-      change: Number.isFinite(Number(row.newRating)) && Number.isFinite(Number(row.oldRating))
+      oldRating: nullableNumber(row.oldRating),
+      newRating: nullableNumber(row.newRating),
+      change: nullableNumber(row.newRating) !== null && nullableNumber(row.oldRating) !== null
         ? Number(row.newRating) - Number(row.oldRating) : null
     })).sort((a, b) => new Date(a.date) - new Date(b.date));
   const rated = history.filter((row) => row.newRating !== null);
