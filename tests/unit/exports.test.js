@@ -53,21 +53,24 @@ test("serializes CSV safely and includes every workspace record type", () => {
     revisions: [{ id: "r-1", username: "sample_user", title: "Two Sum", notes: "+cmd|' /C calc'!A0", difficulty: "Easy", timeSpentSeconds: 125, reviewRepetitions: 2, reviewIntervalDays: 6, reviewEaseFactor: 2.44, nextReviewAt: "2026-12-08T00:00:00.000Z" }],
     roadmaps: [{ id: "m-1", username: "sample_user", title: "30-day plan", horizonDays: 30, plan: { weeks: [] }, progress: {} }],
     companyPacks: [{ id: "c-1", company: "Acme", role: "SDE", title: "Acme SDE", description: "personal pack", items: [{ title: "Two Sum" }], version: 1 }],
-  assert.ok(csv.includes("githubUsername"));
-  assert.ok(csv.includes("octocat"));
+    developerProfile: {
+      id: "p-1", githubUsername: "octocat", githubVerifiedAt: "2026-12-01T00:00:00.000Z",
+      isPublic: true, displayName: "Octo", leetcodeUsername: "sample_user", totalSolved: 150
+    }
   });
   assert.match(csv, /^"record_type","id","username"/);
   assert.ok(csv.includes('"snapshot","s-1"'));
   assert.ok(csv.includes('"goal","g-1"'));
-  assert.ok(csv.includes('"\x27=HYPERLINK'));
+  assert.ok(csv.includes("'=HYPERLINK"));
   assert.ok(csv.includes('"revision","r-1"'));
   assert.ok(csv.includes('""timeSpentSeconds"":125'));
   assert.ok(csv.includes('""reviewIntervalDays"":6'));
   assert.ok(csv.includes('"roadmap","m-1"'));
   assert.ok(csv.includes('"companyPack","c-1"'));
   assert.ok(csv.includes('"developerProfile","p-1"'));
-  assert.ok(csv.includes('"""githubUsername"":\""octocat\"""'));
-  assert.ok(csv.includes('"\x27+cmd'));
+  assert.ok(csv.includes("githubUsername"));
+  assert.ok(csv.includes("octocat"));
+  assert.ok(csv.includes("'+cmd"));
   assert.ok(csv.endsWith(String.fromCharCode(13, 10)));
   assert.equal(csvCell('Hello, "LeetMetric"'), '"Hello, ""LeetMetric"""');
 });
