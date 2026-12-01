@@ -138,3 +138,15 @@ test("homepage product discovery cards remain usable across desktop and mobile w
     expect(overflow, `Unexpected horizontal overflow at ${width}px`).toBe(false);
   }
 });
+
+
+test("tablet navigation uses the compact menu instead of squeezing desktop links", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  const button = page.locator(".mobile-menu-button");
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
+  await expect(page.locator(".desktop-nav a")).toHaveCount(6);
+  await expect(page.locator(".desktop-nav a").filter({ hasText: "Practice" })).toBeVisible();
+});
