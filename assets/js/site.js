@@ -326,17 +326,4 @@
     });
   });
 
-  const actions = document.getElementById("header-actions");
-  if (actions) {
-    fetch("/api/auth/me", {headers:{"Accept":"application/json"},credentials:"same-origin"})
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        if (!data || !data.user) return;
-        actions.innerHTML = '<a class="header-dashboard" href="/dashboard.html">My dashboard</a><button class="header-logout" type="button">Log out</button>';
-        actions.querySelector(".header-logout").addEventListener("click", async () => {
-          try { await fetch("/api/auth/logout", {method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"}}); }
-          finally { window.location.assign("/"); }
-        });
-      }).catch(() => {});
-  }
 })();
