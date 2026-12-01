@@ -13,8 +13,6 @@ function publicPayload(profile) {
     githubUrl: "https://github.com/" + encodeURIComponent(profile.githubUsername),
     leetcodeUsername: profile.leetcodeUsername,
     totalSolved: profile.totalSolved,
-    contestRating: profile.contestRating,
-    verifiedAt: profile.githubVerifiedAt,
     updatedAt: profile.sourceUpdatedAt || profile.updatedAt
   };
 }
@@ -57,7 +55,7 @@ module.exports = async function communityHandler(req, res) {
         });
       }
       const rows = await DeveloperProfile.find({ isPublic: true, githubVerifiedAt: { $ne: null } })
-        .select("githubUsername githubVerifiedAt displayName bio leetcodeUsername totalSolved contestRating sourceUpdatedAt updatedAt")
+        .select("githubUsername displayName bio leetcodeUsername totalSolved sourceUpdatedAt updatedAt")
         .sort({ totalSolved: -1, contestRating: -1, updatedAt: -1 }).limit(50).lean();
       return json(res, 200, { leaderboard: rows.map(publicPayload), generatedAt: new Date().toISOString(), limit: 50 });
     } catch (error) {
