@@ -124,13 +124,13 @@ test("mobile navigation opens and closes with Escape and link selection", async 
   const button = page.locator(".site-menu-toggle");
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
+  await expect(page.locator(".site-header")).toHaveClass(/site-menu-open/);
   await page.keyboard.press("Escape");
-  await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
+  await expect(page.locator(".site-header")).not.toHaveClass(/site-menu-open/);
   await button.click();
   await page.locator("#site-navigation-panel a[href='/features.html']").click();
   await expect(page).toHaveURL(/features\.html$/);
-  await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
+  await expect(page.locator(".site-header")).not.toHaveClass(/site-menu-open/);
 });
 
 
@@ -150,10 +150,10 @@ test("homepage product discovery cards remain usable across desktop and mobile w
 test("tablet navigation uses the compact menu instead of squeezing desktop links", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
-  const button = page.locator(".mobile-menu-button");
+  const button = page.locator(".site-menu-toggle");
   await expect(button).toBeVisible();
   await button.click();
-  await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
+  await expect(page.locator(".site-header")).toHaveClass(/site-menu-open/);
   await expect(page.locator("#site-navigation-panel")).toBeVisible();
   await expect(page.locator("#site-navigation-panel .site-menu-group")).toHaveCount(4);
   await expect(page.locator("#site-navigation-panel").getByRole("link", { name: "Code Vault" })).toBeVisible();
