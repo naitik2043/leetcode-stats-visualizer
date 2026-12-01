@@ -125,3 +125,16 @@ test("mobile navigation opens and closes with Escape and link selection", async 
   await expect(page).toHaveURL(/features\.html$/);
   await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
 });
+
+
+test("homepage product discovery cards remain usable across desktop and mobile widths", async ({ page }) => {
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "More than a stats page." })).toBeVisible();
+    await expect(page.locator(".toolkit-card")).toHaveCount(4);
+    await expect(page.locator(".toolkit-privacy")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow, `Unexpected horizontal overflow at ${width}px`).toBe(false);
+  }
+});
