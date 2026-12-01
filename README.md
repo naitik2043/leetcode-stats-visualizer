@@ -43,6 +43,10 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 | Mock interview | `/mock-interview.html` | Practice timed original DSA prompts and record structured reasoning and self-review. |
 | Progress reports | `/reports.html` | Preview and export private progress data as JSON, CSV or print-friendly reports. |
 | Developer profile | `/developer-profile.html` | View public LeetCode, Codeforces and GitHub profile signals together. |
+| AI DSA Coach | `/coach.html` | Get authenticated, provider-configured hints, debugging guidance and complexity explanations. |
+| Company prep kits | `/company-prep.html` | Create private role/company problem packs and track individual progress. |
+| Contest intelligence | `/contest-intelligence.html` | Analyze LeetCode and Codeforces rating history and contest trends. |
+| Verified community | `/community.html` | Verify GitHub profile ownership and optionally publish to a minimal leaderboard. |
 | Operations | `/operations.html` | Inspect service health, scheduled checks and public incident history. |
 | Features / FAQ | `/features.html`, `/faq.html` | Review shipped capabilities, boundaries and common questions. |
 
