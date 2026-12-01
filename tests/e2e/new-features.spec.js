@@ -84,6 +84,15 @@ test("login rejects external post-auth redirect targets", async ({ page }) => {
   let authenticated = false;
   await page.route("**/api/**", async (route) => {
     const pathname = new URL(route.request().url()).pathname;
+    if (pathname === "/api/auth/me") {
+      return route.fulfill({
+        status: authenticated ? 200 : 401,
+        contentType: "application/json",
+        body: JSON.stringify(authenticated
+          ? { user: { id: "test-user", name: "Test User", email: "test@example.test", leetcodeUsername: "" } }
+          : { error: "Sign in." })
+      });
+    }
     if (pathname === "/api/auth/login") {
       authenticated = true;
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ user: { id: "test-user" } }) });
