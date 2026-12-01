@@ -23,7 +23,7 @@ jobs:
         id: health
         continue-on-error: true
         env:
-          HEALTHCHECK_URL: \${{ secrets.LEETMETRIC_HEALTHCHECK_URL }}
+          HEALTHCHECK_URL: ${{ secrets.LEETMETRIC_HEALTHCHECK_URL }}
         shell: bash
         run: |
           set -uo pipefail
@@ -37,14 +37,14 @@ jobs:
           start_ms="$(date +%s%3N)"
           metadata="$(curl --silent --show-error --location --max-time 15 --retry 2 --retry-all-errors --retry-delay 5 --output "$response_file" --write-out "%{http_code} %{time_total}" "$HEALTHCHECK_URL" 2>/dev/null || true)"
           end_ms="$(date +%s%3N)"; duration_ms="$(( end_ms - start_ms ))"
-          http_status="\${metadata%% *}"; if [[ -z "$http_status" || "$http_status" == "$metadata" ]]; then http_status="0"; fi
+          http_status="${metadata%% *}"; if [[ -z "$http_status" || "$http_status" == "$metadata" ]]; then http_status="0"; fi
           service_status="$(jq -r '.status // "unknown"' "$response_file" 2>/dev/null || echo "unknown")"
           database_status="$(jq -r '.checks.database // "unknown"' "$response_file" 2>/dev/null || echo "unknown")"
           check_status="failed"
           if [[ "$http_status" == "200" && "$service_status" == "ok" && "$database_status" == "ok" ]]; then check_status="ok"; fi
           echo "status=$check_status" >> "$GITHUB_OUTPUT"; echo "http_status=$http_status" >> "$GITHUB_OUTPUT"
           echo "database_status=$database_status" >> "$GITHUB_OUTPUT"; echo "duration_ms=$duration_ms" >> "$GITHUB_OUTPUT"
-          if [[ "$check_status" != "ok" ]]; then echo "::error::LeetMetric health check failed (HTTP \${http_status}, service=\${service_status}, database=\${database_status})."; exit 1; fi
+          if [[ "$check_status" != "ok" ]]; then echo "::error::LeetMetric health check failed (HTTP ${http_status}, service=${service_status}, database=${database_status})."; exit 1; fi
           echo "LeetMetric is healthy. Database ping completed successfully."
       - name: Load previous operations history
         if: always()
@@ -59,13 +59,13 @@ jobs:
       - name: Prepare sanitized historical metric
         if: always()
         env:
-          HEALTH_STATUS: \${{ steps.health.outputs.status }}
-          HEALTH_HTTP_STATUS: \${{ steps.health.outputs.http_status }}
-          HEALTH_DATABASE_STATUS: \${{ steps.health.outputs.database_status }}
-          HEALTH_DURATION_MS: \${{ steps.health.outputs.duration_ms }}
-          GITHUB_RUN_ID: \${{ github.run_id }}
-          GITHUB_RUN_ATTEMPT: \${{ github.run_attempt }}
-          GITHUB_RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+          HEALTH_STATUS: ${{ steps.health.outputs.status }}
+          HEALTH_HTTP_STATUS: ${{ steps.health.outputs.http_status }}
+          HEALTH_DATABASE_STATUS: ${{ steps.health.outputs.database_status }}
+          HEALTH_DURATION_MS: ${{ steps.health.outputs.duration_ms }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           HEALTH_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" \
             node scripts/append-health-metric.js "$RUNNER_TEMP/ops-history-existing.json" "$RUNNER_TEMP/ops-history.json"
@@ -96,11 +96,11 @@ jobs:
       - name: Create or update a GitHub incident on failure
         if: always() && steps.health.outputs.status != 'ok'
         env:
-          GH_TOKEN: \${{ github.token }}
-          HEALTH_HTTP_STATUS: \${{ steps.health.outputs.http_status }}
-          HEALTH_DATABASE_STATUS: \${{ steps.health.outputs.database_status }}
-          HEALTH_DURATION_MS: \${{ steps.health.outputs.duration_ms }}
-          ALERT_WEBHOOK_URL: \${{ secrets.OPS_ALERT_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          HEALTH_HTTP_STATUS: ${{ steps.health.outputs.http_status }}
+          HEALTH_DATABASE_STATUS: ${{ steps.health.outputs.database_status }}
+          HEALTH_DURATION_MS: ${{ steps.health.outputs.duration_ms }}
+          ALERT_WEBHOOK_URL: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -111,9 +111,9 @@ jobs:
 
           The scheduled production health check failed.
 
-          - HTTP status: \${HEALTH_HTTP_STATUS:-unknown}
-          - Database status: \${HEALTH_DATABASE_STATUS:-unknown}
-          - Measured response time: \${HEALTH_DURATION_MS:-unknown} ms
+          - HTTP status: ${HEALTH_HTTP_STATUS:-unknown}
+          - Database status: ${HEALTH_DATABASE_STATUS:-unknown}
+          - Measured response time: ${HEALTH_DURATION_MS:-unknown} ms
           - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
           To acknowledge this incident, a repository owner, member or collaborator can comment exactly \`/ack\`. A successful later check will close the issue.
@@ -122,7 +122,7 @@ jobs:
           if [[ -z "$issue_number" ]]; then gh issue create --title "[ops] Production health check failed" --body "$incident_body" --label ops-alert
           else
             acknowledged="$(gh issue view "$issue_number" --json labels --jq '[.labels[].name] | any(. == "ops-acknowledged")')"
-            if [[ "$acknowledged" != "true" ]]; then gh issue comment "$issue_number" --body "Health check is still failing. HTTP \${HEALTH_HTTP_STATUS:-unknown}; database \${HEALTH_DATABASE_STATUS:-unknown}. [Workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."; fi
+            if [[ "$acknowledged" != "true" ]]; then gh issue comment "$issue_number" --body "Health check is still failing. HTTP ${HEALTH_HTTP_STATUS:-unknown}; database ${HEALTH_DATABASE_STATUS:-unknown}. [Workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."; fi
           fi
           if [[ -n "$ALERT_WEBHOOK_URL" ]]; then
             payload="$(jq -n --arg text "LeetMetric production health check failed. Review the open ops-alert issue." '{text: $text}')"
@@ -130,7 +130,7 @@ jobs:
           fi
       - name: Close incident after recovery
         if: always() && steps.health.outputs.status == 'ok'
-        env: { GH_TOKEN: \${{ github.token }} }
+        env: { GH_TOKEN: ${{ github.token }} }
         shell: bash
         run: |
           set -euo pipefail
