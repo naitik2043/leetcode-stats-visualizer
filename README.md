@@ -62,7 +62,7 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 - Private daily snapshots, historical solved-count trends and 180-day retention.
 - 7-day and 30-day goals based on saved snapshot baselines.
 - Private revision queue and mistake journal.
-- SM-2 spaced-repetition scheduling with recall ratings, due/upcoming/mastered filters and automatically calculated next-review dates.
+- SM-2 spaced-repetition scheduling with recall ratings, due/upcoming/mastered filters and automatically calculated next-review dates. A successful review schedules the next interval; mastery remains an explicit user decision.
 - Per-problem practice stopwatch that persists exact elapsed seconds when stopped.
 - Optional attempts-before-acceptance and manual time fields for entries a user records manually.
 - Browser-generated profile card and dashboard practice planner.
