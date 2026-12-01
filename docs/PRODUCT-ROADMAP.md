@@ -83,24 +83,26 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Add Playwright Chromium smoke tests for global navigation/theme, browser-only code analysis and roadmap generation/local fallback.
 - [x] Expand browser coverage to authenticated dashboard export flows and roadmap cloud-sync conflict handling using mocked API responses; live production account mutation remains outside this browser suite.
 - [x] Add automated WCAG 2.1 A/AA accessibility scans and responsive viewport-overflow checks for 360px, 390px, 768px, 1024px and 1440px.
-- [ ] Add screenshot-based visual regression coverage with reviewed per-browser baselines.
+- [x] Capture deterministic desktop and mobile screenshots of six core product routes as GitHub Actions review artifacts (14-day retention).
+- [ ] Add screenshot pixel-diff regression with manually reviewed and approved per-browser baselines.
 - [x] Add a no-store database health endpoint and structured, allowlisted operational events that exclude account data and secrets.
 - [x] Add an hourly, opt-in GitHub Actions health monitor with optional webhook alerts.
-- [ ] Add broader operational dashboards, historical latency/error metrics and alert acknowledgement workflows.
+- [x] Add a public Operations dashboard with live database health, hourly historical latency/status, 24-hour success summaries and open incident visibility.
+- [x] Persist sanitized health records in a separate non-deploying Git branch; create/update GitHub issue incidents, accept maintainer `/ack` comments, and close incidents automatically after a successful recovery check.
 - [x] Add atomic MongoDB-backed distributed rate limiting and expiring shared profile-cache storage, avoiding a required third-party Redis service.
 - [x] Add optional Upstash Redis acceleration for rate limiting and shared profile caching, with MongoDB as the shared fallback and bounded in-memory limiting as the final fail-open path.
 
 ### P2 — AI-assisted learning and interview preparation
-- [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes.
-- [ ] Add AI explanations with citations to the exact metrics used and a clear AI-generated label.
-- [ ] Add verified problem test execution in an isolated sandbox; never run untrusted code in the main API process.
-- [ ] Add mock interview workflows and structured feedback rubrics.
+- [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes; requires an AI provider and server-side credential.
+- [ ] Add AI explanations with citations to the exact metrics used and a clear AI-generated label; requires an AI provider and server-side credential.
+- [ ] Add verified problem test execution in an isolated sandbox; requires separately provisioned sandbox infrastructure and must never run untrusted code in the main API process.
+- [x] Add timed browser-local mock interview practice with original prompts, structured answer notes, a deterministic self-review rubric, recent-session history and JSON export. This does not claim AI evaluation.
 - [ ] Add company-specific preparation only with a maintained, licensed or otherwise reliable question data source.
 
 ### P3 — Developer ecosystem
 - [ ] Extend the existing Codeforces/GitHub public profile overview with deeper historical and repository analytics where platform limits permit.
 - [ ] Add CodeChef, AtCoder and GeeksforGeeks integrations where stable public APIs or permitted data sources exist.
-- [ ] Add profile ownership verification and explicit connection/disconnection controls.
+- [ ] Add profile ownership verification and explicit connection/disconnection controls; requires provider-specific proof or OAuth credentials.
 - [ ] Build a unified developer profile with source attribution and duplicate-problem handling.
 - [ ] Add public challenges, leaderboards and social features only with moderation, reporting and privacy controls.
 
