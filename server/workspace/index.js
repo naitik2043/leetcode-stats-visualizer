@@ -654,6 +654,7 @@ async function handleRevisionItem(req, res, id) {
     return methodNotAllowed(req, res, "PATCH, DELETE");
   }
   if (!enforceSameOrigin(req, res)) return;
+  if (!await rateLimitShared(req, res, "revision-item-write", 60, 60 * 60 * 1000)) return;
   if (!mongoose.isValidObjectId(id)) return json(res, 400, { error: "Invalid revision item identifier." });
 
   try {
