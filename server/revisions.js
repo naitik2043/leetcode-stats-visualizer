@@ -3,6 +3,7 @@ const MISTAKE_TYPES = new Set([
   "pattern-recognition", "edge-cases", "complexity", "implementation", "recall", "other"
 ]);
 const REVISION_STATUSES = new Set(["queued", "reviewing", "mastered"]);
+const { scheduleReview } = require("./spaced-repetition");
 
 function invalid(message) {
   const error = new Error(message);
@@ -63,7 +64,7 @@ function normalizeRevisionCreate(body = {}) {
   };
 }
 
-function normalizeRevisionUpdate(body = {}) {
+function normalizeRevisionUpdate(body = {}, current = {}, options = {}) {
   const update = {};
   if (Object.prototype.hasOwnProperty.call(body, "title")) {
     const title = typeof body.title === "string" ? body.title.trim() : "";
@@ -99,6 +100,13 @@ function normalizeRevisionUpdate(body = {}) {
     if (!REVISION_STATUSES.has(body.status)) throw invalid("Choose a valid revision status.");
     update.status = body.status;
     update.reviewedAt = body.status === "mastered" ? new Date() : null;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "reviewQuality")) {
+    try {
+      Object.assign(update, scheduleReview(current, body.reviewQuality, options.now || new Date()));
+    } catch (error) {
+      throw invalid(error.message || "Choose a valid review quality.");
+    }
   }
   if (Object.keys(update).length === 0) throw invalid("Provide at least one supported field to update.");
   return update;
