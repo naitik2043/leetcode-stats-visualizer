@@ -17,6 +17,9 @@ module.exports = async function coachHandler(req, res) {
     await connectToDatabase();
     const user = await getSessionUser(req);
     if (!user) return json(res, 401, { error: "Sign in to use the private AI DSA Coach." });
+    if (!req.body || req.body.aiProviderConsent !== true) {
+      return json(res, 400, { error: "Confirm that your prompt and code may be sent to the configured AI provider before submitting." });
+    }
     if (!process.env.AI_API_KEY || !process.env.AI_MODEL) {
       return json(res, 503, { error: "AI coaching is not configured. Set AI_API_KEY and AI_MODEL on the server; no key is required in the browser." });
     }
