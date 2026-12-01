@@ -89,7 +89,13 @@
     const totalSeconds = Math.min(36000, current.baseSeconds + additionalSeconds);
     activeTimer = null;
     render();
-    await updateItem(current.id, { timeSpentSeconds: totalSeconds });
+    const saved = await updateItem(current.id, { timeSpentSeconds: totalSeconds });
+    if (!saved && items.some((item) => item.id === current.id)) {
+      activeTimer = { id: current.id, startedAt: Date.now(), baseSeconds: totalSeconds };
+      timerInterval = window.setInterval(updateTimerDisplay, 1000);
+      render();
+      message("The timer could not be saved. It is still running; stop it again when the connection is restored.", "error");
+    }
   }
 
   function dateLabel(value) {
@@ -271,9 +277,11 @@
       if (index >= 0) items[index] = payload.revision;
       render();
       message(payload.message || "Revision updated.", "success");
+      return true;
     } catch (error) {
       message(error.message || "Unable to update this revision.", "error");
       await loadItems();
+      return false;
     }
   }
 
@@ -282,6 +290,11 @@
     if (!item || !window.confirm('Delete "' + item.title + '" from your revision queue?')) return;
     try {
       const payload = await api("/api/revisions/" + encodeURIComponent(id), { method: "DELETE" });
+      if (activeTimer && activeTimer.id === id) {
+        if (timerInterval) window.clearInterval(timerInterval);
+        timerInterval = null;
+        activeTimer = null;
+      }
       items = items.filter((entry) => entry.id !== id);
       render();
       message(payload.message || "Revision deleted.", "success");
@@ -333,6 +346,9 @@
   document.addEventListener("leetmetric:workspace-ready", (event) => {
     const nextUsername = String(event.detail && event.detail.username || "").trim();
     if (nextUsername.toLowerCase() !== savedUsername.toLowerCase()) {
+      if (timerInterval) window.clearInterval(timerInterval);
+      timerInterval = null;
+      activeTimer = null;
       savedUsername = nextUsername;
       items = [];
       render();
