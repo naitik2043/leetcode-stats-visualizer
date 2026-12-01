@@ -58,8 +58,8 @@ test("serializes CSV safely and includes every workspace record type", () => {
   assert.ok(csv.includes('"goal","g-1"'));
   assert.ok(csv.includes('"\x27=HYPERLINK'));
   assert.ok(csv.includes('"revision","r-1"'));
-  assert.ok(csv.includes('"timeSpentSeconds":125'));
-  assert.ok(csv.includes('"reviewIntervalDays":6'));
+  assert.ok(csv.includes('""timeSpentSeconds"":125'));
+  assert.ok(csv.includes('""reviewIntervalDays"":6'));
   assert.ok(csv.includes('"roadmap","m-1"'));
   assert.ok(csv.includes('"\x27+cmd'));
   assert.ok(csv.endsWith(String.fromCharCode(13, 10)));
