@@ -573,6 +573,12 @@ function revisionPayload(item) {
     notes: item.notes || "",
     status: item.status,
     reviewedAt: item.reviewedAt || null,
+    reviewRepetitions: Number(item.reviewRepetitions) || 0,
+    reviewIntervalDays: Number(item.reviewIntervalDays) || 0,
+    reviewEaseFactor: Number(item.reviewEaseFactor) || 2.5,
+    lastReviewQuality: Number.isInteger(item.lastReviewQuality) ? item.lastReviewQuality : null,
+    lastReviewedAt: item.lastReviewedAt || null,
+    nextReviewAt: item.nextReviewAt || item.createdAt || null,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt
   };
@@ -593,10 +599,19 @@ async function handleRevisions(req, res) {
 
     const usernameKey = user.leetcodeUsername.toLowerCase();
     if (req.method === "GET") {
-      const items = await RevisionItem.find({ userId: user._id, usernameKey })        .sort({ updatedAt: -1 }).limit(100).lean();
+      const items = await RevisionItem.find({ userId: user._id, usernameKey })
+        .sort({ nextReviewAt: 1, updatedAt: -1 }).limit(100).lean();
+      const now = Date.now();
+      const dueCount = items.filter((item) => item.status !== "mastered" &&
+        new Date(item.nextReviewAt || item.createdAt || now).getTime() <= now).length;
+      const upcomingCount = items.filter((item) => item.status !== "mastered" &&
+        new Date(item.nextReviewAt || item.createdAt || now).getTime() > now).length;
       return json(res, 200, {
         username: user.leetcodeUsername,
-        revisions: items.map(revisionPayload),        limit: 100
+        revisions: items.map(revisionPayload),
+        summary: { total: items.length, due: dueCount, upcoming: upcomingCount,
+          mastered: items.filter((item) => item.status === "mastered").length },
+        limit: 100
       });
     }
 
@@ -616,7 +631,8 @@ async function handleRevisions(req, res) {
       ...normalized,
       userId: user._id,
       username: user.leetcodeUsername,
-      usernameKey
+      usernameKey,
+      nextReviewAt: new Date()
     });
 
     return json(res, 201, {
@@ -650,22 +666,32 @@ async function handleRevisionItem(req, res, id) {
       return json(res, 200, { ok: true, message: "Revision item deleted." });
     }
 
+    const current = await RevisionItem.findOne({ _id: id, userId: user._id }).lean();
+    if (!current) return json(res, 404, { error: "Revision item not found." });
+
     let update;
     try {
-      update = normalizeRevisionUpdate(req.body || {});
+      update = normalizeRevisionUpdate(req.body || {}, current, { now: new Date() });
     } catch (error) {
       return json(res, 400, { error: error.message || "Invalid revision update." });
     }
 
     const item = await RevisionItem.findOneAndUpdate(
-      { _id: id, userId: user._id },
+      { _id: id, userId: user._id, updatedAt: current.updatedAt },
       { $set: update },
       { new: true, runValidators: true }
     ).lean();
-    if (!item) return json(res, 404, { error: "Revision item not found." });
+    if (!item) {
+      return json(res, 409, {
+        error: "This revision changed in another session. Reload the queue and try again.",
+        code: "REVISION_VERSION_CONFLICT"
+      });
+    }
 
     return json(res, 200, {
-      message: "Revision item updated.",
+      message: Object.prototype.hasOwnProperty.call(req.body || {}, "reviewQuality")
+        ? "Review saved and next review scheduled."
+        : "Revision item updated.",
       revision: revisionPayload(item)
     });
   } catch (error) {
