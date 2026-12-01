@@ -130,7 +130,8 @@ jobs:
           fi
       - name: Close incident after recovery
         if: always() && steps.health.outputs.status == 'ok'
-        env: { GH_TOKEN: ${{ github.token }} }
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
