@@ -10,6 +10,7 @@
   }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!document.getElementById("coach-consent").checked) return setStatus("Confirm that your prompt and pasted code may be sent to the configured AI provider.", "error");
     const question = document.getElementById("coach-question").value.trim();
     if (question.length < 8) return setStatus("Add a little more detail so the coach can help accurately.", "error");
     button.disabled = true;
