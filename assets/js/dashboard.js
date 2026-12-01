@@ -16,7 +16,10 @@
       if (response.status === 503) throw new Error("Account storage is not configured on this deployment yet.");
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.user) {
-        window.location.replace("/login.html?next=%2Fdashboard.html");
+        const next = window.location.pathname + window.location.search + window.location.hash;
+        const loginUrl = new URL("/login.html", window.location.origin);
+        loginUrl.searchParams.set("next", next || "/dashboard.html");
+        window.location.replace(loginUrl.toString());
         return;
       }
       welcomeName.textContent = `Welcome, ${payload.user.name}.`;
