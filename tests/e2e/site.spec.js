@@ -98,3 +98,43 @@ test("password reset tokens are read from the URL fragment and removed from brow
     expect(page.url()).not.toContain(token);
   }
 });
+
+
+test("shared footer exposes grouped navigation, legal links and accessible back-to-top control", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator(".site-footer");
+  await expect(footer).toBeVisible();
+  await expect(footer.getByRole("navigation", { name: "Product links" })).toBeVisible();
+  await expect(footer.getByRole("navigation", { name: "Explore links" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: /Privacy/ })).toHaveAttribute("href", "/privacy.html");
+  await expect(footer.getByRole("link", { name: /Back to top/ })).toHaveAttribute("href", "#top");
+  await expect(footer.getByRole("link", { name: /GitHub repository/ })).toHaveAttribute("target", "_blank");
+});
+
+test("mobile navigation opens and closes with Escape and link selection", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const button = page.locator(".mobile-menu-button");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
+  await button.click();
+  await page.locator(".desktop-nav a[href='/features.html']").click();
+  await expect(page).toHaveURL(/features\.html$/);
+  await expect(page.locator(".site-header")).not.toHaveClass(/menu-open/);
+});
+
+
+test("homepage product discovery cards remain usable across desktop and mobile widths", async ({ page }) => {
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "More than a stats page." })).toBeVisible();
+    await expect(page.locator(".toolkit-card")).toHaveCount(4);
+    await expect(page.locator(".toolkit-privacy")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow, `Unexpected horizontal overflow at ${width}px`).toBe(false);
+  }
+});

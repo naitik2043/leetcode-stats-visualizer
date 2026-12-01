@@ -50,13 +50,13 @@
     headerHost.innerHTML = `
       <header class="site-header">
         <a class="brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
-        <nav class="desktop-nav" aria-label="Main navigation">
+        <nav class="desktop-nav" id="primary-navigation" aria-label="Main navigation">
           <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>Features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Intelligence</a><a href="/roadmap.html" ${active("/roadmap.html")}>Roadmap</a><a href="/code-lab.html" ${active("/code-lab.html")}>Code Lab</a><a href="/readiness.html" ${active("/readiness.html")}>Readiness</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Mock Interview</a><a href="/operations.html" ${active("/operations.html")}>Operations</a><a href="/developer-profile.html" ${active("/developer-profile.html")}>Developer Profile</a><a href="/compare.html" ${active("/compare.html")}>Compare</a>
           <a href="/about.html" ${active("/about.html")}>About</a><a href="/faq.html" ${active("/faq.html")}>FAQ</a>
           <a href="/contact.html" ${active("/contact.html")}>Contact</a>
         </nav>
         <div class="header-right"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">${sunIcon}</button><div class="header-actions" id="header-actions"><a class="header-login" href="/login.html">Log in</a><a class="header-signup" href="/signup.html">Create account</a></div></div>
-        <button class="mobile-menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+        <button class="mobile-menu-button" type="button" aria-controls="primary-navigation" aria-label="Open navigation" aria-expanded="false">Menu</button>
       </header>`;
     const themeButton = headerHost.querySelector("[data-theme-toggle]");
     if (themeButton) {
@@ -66,23 +66,55 @@
       });
     }
     const button = headerHost.querySelector(".mobile-menu-button");
+    const header = headerHost.querySelector(".site-header");
+    const closeMenu = () => {
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", "Open navigation");
+      header.classList.remove("menu-open");
+    };
     button.addEventListener("click", () => {
-      const header = headerHost.querySelector(".site-header");
       const expanded = button.getAttribute("aria-expanded") === "true";
       button.setAttribute("aria-expanded", String(!expanded));
+      button.setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
       header.classList.toggle("menu-open", !expanded);
     });
+    headerHost.querySelectorAll(".desktop-nav a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+    window.matchMedia("(min-width: 901px)").addEventListener("change", closeMenu);
   }
   if (footerHost) {
     footerHost.innerHTML = `
-      <footer class="site-footer">
-        <div class="footer-main">
-          <div class="footer-intro"><a class="brand footer-brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a><p>Understand your practice. Build consistency. Make your next coding milestone intentional.</p></div>
-          <div class="footer-column"><strong>PRODUCT</strong><a href="/features.html">Features</a><a href="/intelligence.html">Performance intelligence</a><a href="/roadmap.html">DSA roadmap</a><a href="/code-lab.html">Code review lab</a><a href="/readiness.html">Interview readiness</a><a href="/mock-interview.html">Mock interview practice</a><a href="/operations.html">Operations status</a><a href="/developer-profile.html">Developer profile</a><a href="/reports.html">Progress reports</a><a href="/compare.html">Compare profiles</a><a href="/#insights">Stats dashboard</a><a href="/faq.html">FAQ</a></div>
-          <div class="footer-column"><strong>COMPANY</strong><a href="/about.html">About LeetMetric</a><a href="/contact.html">Contact</a><a href="https://github.com/naitik2043/leetcode-stats-visualizer" target="_blank" rel="noreferrer">GitHub ↗</a></div>
-          <div class="footer-column"><strong>LEGAL</strong><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of use</a></div>
+      <footer class="site-footer" aria-label="Site footer">
+        <div class="footer-shell">
+          <div class="footer-top">
+            <div class="footer-intro">
+              <a class="brand footer-brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
+              <p class="footer-tagline">A clearer view of your coding practice. Turn public progress into better-informed next steps.</p>
+              <a class="footer-primary-link" href="/#lookup">Explore a public profile <span aria-hidden="true">↗</span></a>
+            </div>
+            <nav class="footer-column" aria-label="Product links">
+              <h2>Product</h2>
+              <a href="/features.html">All features</a><a href="/intelligence.html">Performance intelligence</a><a href="/dashboard.html">Personal dashboard</a><a href="/compare.html">Compare profiles</a><a href="/roadmap.html">DSA roadmap</a><a href="/mock-interview.html">Mock interview</a><a href="/code-lab.html">Code review lab</a><a href="/reports.html">Progress reports</a>
+            </nav>
+            <nav class="footer-column" aria-label="Explore links">
+              <h2>Explore</h2>
+              <a href="/readiness.html">Interview readiness</a><a href="/developer-profile.html">Developer profile</a><a href="/operations.html">Service status <span class="footer-status-dot" aria-hidden="true"></span></a><a href="/faq.html">Frequently asked questions</a><a href="/about.html">About LeetMetric</a><a href="/contact.html">Contact</a>
+            </nav>
+            <div class="footer-column footer-project">
+              <h2>Project</h2>
+              <p>Independent, privacy-conscious and transparent about what the data can — and cannot — tell you.</p>
+              <a href="https://github.com/naitik2043/leetcode-stats-visualizer" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/naitik2043/leetcode-stats-visualizer/issues" target="_blank" rel="noopener noreferrer">Report an issue <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <div class="footer-legal"><span>© <span class="footer-year"></span> LeetMetric</span><span class="footer-separator" aria-hidden="true">·</span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div>
+            <p>Independent community project. Not affiliated with or endorsed by LeetCode.</p>
+            <a class="footer-back-top" href="#top">Back to top ↑</a>
+          </div>
         </div>
-        <small>© <span class="footer-year"></span> LeetMetric. Independent community project; not affiliated with LeetCode.</small>
       </footer>`;
   }
   document.querySelectorAll(".footer-year").forEach((item) => item.textContent = new Date().getFullYear());
