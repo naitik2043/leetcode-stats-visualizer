@@ -90,7 +90,7 @@
         <div class="footer-shell">
           <div class="footer-top">
             <div class="footer-intro">
-              <a class="brand footer-brand" href="/" aria-label="LeetMetric home"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
+              <a class="brand footer-brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
               <p class="footer-tagline">A clearer view of your coding practice. Turn public progress into better-informed next steps.</p>
               <a class="footer-primary-link" href="/#lookup">Explore a public profile <span aria-hidden="true">↗</span></a>
             </div>
