@@ -105,6 +105,14 @@
       "destination": "/pages/terms.html"
     },
     {
+      "source": "/operations.html",
+      "destination": "/pages/operations.html"
+    },
+    {
+      "source": "/mock-interview.html",
+      "destination": "/pages/mock-interview.html"
+    },
+    {
       "source": "/favicon.svg",
       "destination": "/assets/images/favicon.svg"
     },
@@ -159,7 +167,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "feat/reliability-export-a11y": false
+      "feat/reliability-export-a11y": false,
+      "ops-metrics": false
     }
   }
 }
