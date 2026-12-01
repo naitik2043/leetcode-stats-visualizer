@@ -46,6 +46,16 @@ jobs:
           echo "database_status=$database_status" >> "$GITHUB_OUTPUT"; echo "duration_ms=$duration_ms" >> "$GITHUB_OUTPUT"
           if [[ "$check_status" != "ok" ]]; then echo "::error::LeetMetric health check failed (HTTP \${http_status}, service=\${service_status}, database=\${database_status})."; exit 1; fi
           echo "LeetMetric is healthy. Database ping completed successfully."
+      - name: Load previous operations history
+        if: always()
+        run: |
+          git fetch origin ops-metrics:refs/remotes/origin/ops-metrics || true
+          if git show-ref --verify --quiet refs/remotes/origin/ops-metrics; then
+            git show origin/ops-metrics:docs/ops-history.json > "$RUNNER_TEMP/ops-history-existing.json"
+          else
+            printf '{"schemaVersion":1,"records":[]}\n' > "$RUNNER_TEMP/ops-history-existing.json"
+          fi
+
       - name: Prepare sanitized historical metric
         if: always()
         env:
@@ -58,7 +68,7 @@ jobs:
           GITHUB_RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
         run: |
           HEALTH_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" \
-            node scripts/append-health-metric.js docs/ops-history.json "$RUNNER_TEMP/ops-history.json"
+            node scripts/append-health-metric.js "$RUNNER_TEMP/ops-history-existing.json" "$RUNNER_TEMP/ops-history.json"
       - name: Publish history to the non-deploying ops-metrics branch
         if: always()
         shell: bash
