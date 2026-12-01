@@ -49,40 +49,152 @@
   if (headerHost) {
     headerHost.innerHTML = `
       <header class="site-header">
-        <a class="brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
-        <nav class="desktop-nav" id="primary-navigation" aria-label="Main navigation">
-          <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>Features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Intelligence</a><a href="/roadmap.html" ${active("/roadmap.html")}>Roadmap</a><a href="/compare.html" ${active("/compare.html")}>Compare</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Practice</a>
+        <div class="header-start">
+          <button class="site-menu-toggle" type="button" aria-controls="site-navigation-panel" aria-label="Open site navigation" aria-expanded="false" title="Explore all features">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+          <a class="brand" href="/" aria-label="LeetMetric home"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
+        </div>
+        <div class="header-right">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">${sunIcon}</button>
+          <div class="header-actions" id="header-actions"><a class="header-login" href="/login.html">Log in</a><a class="header-signup" href="/signup.html">Create account</a></div>
+        </div>
+        <nav class="site-menu-panel" id="site-navigation-panel" aria-label="All LeetMetric features" hidden>
+          <div class="site-menu-heading"><div><span class="site-menu-kicker">EXPLORE LEETMETRIC</span><strong>Everything you need, in one place.</strong></div><span class="site-menu-shortcut">Choose a destination</span></div>
+          <div class="site-menu-grid">
+            <section class="site-menu-group" aria-labelledby="menu-discover-title"><h2 id="menu-discover-title">Discover</h2>
+              <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>All features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Performance intelligence</a><a href="/compare.html" ${active("/compare.html")}>Compare profiles</a><a href="/developer-profile.html" ${active("/developer-profile.html")}>Developer profile</a><a href="/operations.html" ${active("/operations.html")}>Service status</a>
+            </section>
+            <section class="site-menu-group" aria-labelledby="menu-practice-title"><h2 id="menu-practice-title">Practice & prepare</h2>
+              <a href="/roadmap.html" ${active("/roadmap.html")}>DSA roadmap</a><a href="/code-lab.html" ${active("/code-lab.html")}>Code review lab</a><a href="/readiness.html" ${active("/readiness.html")}>Interview readiness</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Mock interview</a><a href="/reports.html" ${active("/reports.html")}>Progress reports</a>
+            </section>
+            <section class="site-menu-group" aria-labelledby="menu-workspace-title"><h2 id="menu-workspace-title">Your workspace</h2>
+              <a href="/dashboard.html" ${active("/dashboard.html")}>Personal dashboard</a><a href="/dashboard.html#overview">Profile overview</a><a href="/dashboard.html#analytics">Analytics</a><a href="/dashboard.html#history">Progress history</a><a href="/dashboard.html#goals">Practice goals</a><a href="/dashboard.html#revision-queue">Revision queue</a><a href="/dashboard.html#planner">Planner</a><a href="/dashboard.html#code-vault">Code Vault</a>
+            </section>
+            <section class="site-menu-group" aria-labelledby="menu-help-title"><h2 id="menu-help-title">Help & information</h2>
+              <a href="/about.html" ${active("/about.html")}>About LeetMetric</a><a href="/faq.html" ${active("/faq.html")}>FAQs</a><a href="/contact.html" ${active("/contact.html")}>Contact</a><a href="/privacy.html" ${active("/privacy.html")}>Privacy policy</a><a href="/terms.html" ${active("/terms.html")}>Terms of use</a><a href="https://github.com/naitik2043/leetcode-stats-visualizer" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+            </section>
+          </div>
         </nav>
-        <div class="header-right"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">${sunIcon}</button><div class="header-actions" id="header-actions"><a class="header-login" href="/login.html">Log in</a><a class="header-signup" href="/signup.html">Create account</a></div></div>
-        <button class="mobile-menu-button" type="button" aria-controls="primary-navigation" aria-label="Open navigation" aria-expanded="false">Menu</button>
       </header>`;
+
+    const header = headerHost.querySelector(".site-header");
+    const siteMenuButton = headerHost.querySelector(".site-menu-toggle");
+    const siteMenuPanel = headerHost.querySelector("#site-navigation-panel");
+    const accountActions = headerHost.querySelector("#header-actions");
     const themeButton = headerHost.querySelector("[data-theme-toggle]");
+
     if (themeButton) {
       applyTheme(themeRoot.dataset.theme || "dark");
-      themeButton.addEventListener("click", () => {
-        applyTheme(themeRoot.dataset.theme === "dark" ? "light" : "dark", true);
-      });
+      themeButton.addEventListener("click", () => applyTheme(themeRoot.dataset.theme === "dark" ? "light" : "dark", true));
     }
-    const button = headerHost.querySelector(".mobile-menu-button");
-    const header = headerHost.querySelector(".site-header");
-    const closeMenu = () => {
-      button.setAttribute("aria-expanded", "false");
-      button.setAttribute("aria-label", "Open navigation");
-      header.classList.remove("menu-open");
+
+    const closeSiteMenu = ({ restoreFocus = false } = {}) => {
+      siteMenuButton.setAttribute("aria-expanded", "false");
+      siteMenuButton.setAttribute("aria-label", "Open site navigation");
+      siteMenuButton.setAttribute("title", "Explore all features");
+      siteMenuPanel.hidden = true;
+      header.classList.remove("site-menu-open");
+      if (restoreFocus) siteMenuButton.focus();
     };
-    button.addEventListener("click", () => {
-      const expanded = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!expanded));
-      button.setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
-      header.classList.toggle("menu-open", !expanded);
+    const closeAccountMenu = ({ restoreFocus = false } = {}) => {
+      const trigger = header.querySelector(".account-menu-trigger");
+      const panel = header.querySelector(".account-menu-panel");
+      if (!trigger || !panel) return;
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("aria-label", "Open account menu");
+      panel.hidden = true;
+      if (restoreFocus) trigger.focus();
+    };
+
+    siteMenuButton.addEventListener("click", () => {
+      const expanded = siteMenuButton.getAttribute("aria-expanded") === "true";
+      closeAccountMenu();
+      siteMenuButton.setAttribute("aria-expanded", String(!expanded));
+      siteMenuButton.setAttribute("aria-label", expanded ? "Open site navigation" : "Close site navigation");
+      siteMenuButton.setAttribute("title", expanded ? "Explore all features" : "Close navigation");
+      siteMenuPanel.hidden = expanded;
+      header.classList.toggle("site-menu-open", !expanded);
     });
-    headerHost.querySelectorAll(".desktop-nav a").forEach((link) => link.addEventListener("click", closeMenu));
+    siteMenuPanel.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => closeSiteMenu()));
+
+    const initialsFor = (name) => {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "LM";
+      return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    };
+
+    const renderAccountMenu = (user) => {
+      const name = String(user.name || "LeetMetric member").trim() || "LeetMetric member";
+      const email = String(user.email || "");
+      const initials = initialsFor(name);
+      accountActions.innerHTML = `
+        <div class="account-menu-wrap">
+          <button class="account-menu-trigger" type="button" aria-controls="account-menu-panel" aria-haspopup="true" aria-expanded="false" aria-label="Open account menu">
+            <span class="account-avatar" aria-hidden="true">${initials}</span><span class="account-trigger-copy"><strong class="account-trigger-name"></strong><small>Account</small></span>
+            <svg class="account-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"></path></svg>
+          </button>
+          <section class="account-menu-panel" id="account-menu-panel" aria-label="Account menu" hidden>
+            <div class="account-menu-identity"><span class="account-avatar account-avatar-large" aria-hidden="true">${initials}</span><div class="account-identity-copy"><strong class="account-identity-name"></strong><span class="account-identity-email"></span></div></div>
+            <div class="account-menu-links">
+              <a href="/dashboard.html"><span class="account-menu-icon" aria-hidden="true">⌂</span><span><strong>My dashboard</strong><small>Your progress and workspace</small></span></a>
+              <a href="/dashboard.html#profile-settings"><span class="account-menu-icon" aria-hidden="true">◎</span><span><strong>Profile & preferences</strong><small>Manage your saved LeetCode profile</small></span></a>
+              <a href="/dashboard.html#account-settings"><span class="account-menu-icon" aria-hidden="true">⚙</span><span><strong>Account & privacy</strong><small>Security, data and account controls</small></span></a>
+              <a href="/faq.html"><span class="account-menu-icon" aria-hidden="true">?</span><span><strong>Help & support</strong><small>FAQs and contact information</small></span></a>
+            </div>
+            <div class="account-menu-footer"><span class="account-menu-status" role="status" aria-live="polite"></span><button class="account-menu-logout" type="button"><span aria-hidden="true">↪</span> Sign out</button></div>
+          </section>
+        </div>`;
+
+      accountActions.querySelector(".account-trigger-name").textContent = name;
+      accountActions.querySelector(".account-identity-name").textContent = name;
+      accountActions.querySelector(".account-identity-email").textContent = email;
+      const trigger = accountActions.querySelector(".account-menu-trigger");
+      const panel = accountActions.querySelector(".account-menu-panel");
+      const logout = accountActions.querySelector(".account-menu-logout");
+      const status = accountActions.querySelector(".account-menu-status");
+      trigger.setAttribute("aria-label", `Open account menu for ${name}`);
+      trigger.addEventListener("click", () => {
+        const expanded = trigger.getAttribute("aria-expanded") === "true";
+        closeSiteMenu();
+        trigger.setAttribute("aria-expanded", String(!expanded));
+        trigger.setAttribute("aria-label", expanded ? `Open account menu for ${name}` : `Close account menu for ${name}`);
+        panel.hidden = expanded;
+      });
+      panel.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => closeAccountMenu()));
+      logout.addEventListener("click", async () => {
+        logout.disabled = true;
+        logout.innerHTML = "Signing out…";
+        status.textContent = "";
+        try {
+          const response = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "Accept": "application/json" } });
+          if (!response.ok) throw new Error("Sign out could not be completed. Please try again.");
+          window.location.assign("/");
+        } catch (error) {
+          logout.disabled = false;
+          logout.innerHTML = '<span aria-hidden="true">↪</span> Sign out';
+          status.textContent = error.message || "Unable to sign out. Please try again.";
+        }
+      });
+    };
+
+    fetch("/api/auth/me", { headers: { "Accept": "application/json" }, credentials: "same-origin" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data?.user) renderAccountMenu(data.user); })
+      .catch(() => { /* Public navigation remains usable if account lookup is unavailable. */ });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!header.contains(event.target)) { closeSiteMenu(); closeAccountMenu(); }
+    });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key !== "Escape") return;
+      const siteOpen = siteMenuButton.getAttribute("aria-expanded") === "true";
+      const accountTrigger = header.querySelector(".account-menu-trigger");
+      const accountOpen = accountTrigger?.getAttribute("aria-expanded") === "true";
+      if (siteOpen) closeSiteMenu({ restoreFocus: true });
+      else if (accountOpen) closeAccountMenu({ restoreFocus: true });
     });
-    window.matchMedia("(min-width: 901px)").addEventListener("change", closeMenu);
-  }
-  if (footerHost) {
+  }  if (footerHost) {
     footerHost.innerHTML = `
       <footer class="site-footer" aria-label="Site footer">
         <div class="footer-shell">
