@@ -79,6 +79,7 @@ module.exports = async function communityHandler(req, res) {
       if (!HANDLE.test(githubUsername)) return json(res, 400, { error: "Enter a valid GitHub username." });
       const token = "leetmetric-verify:" + crypto.randomBytes(18).toString("hex");
       profile.githubUsername = githubUsername.toLowerCase();
+      profile.githubVerifiedAt = null;
       profile.verificationTokenHash = hash(token);
       profile.verificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
       profile.isPublic = false;
