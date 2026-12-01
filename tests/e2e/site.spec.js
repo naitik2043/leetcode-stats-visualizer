@@ -114,7 +114,7 @@ test("shared footer exposes grouped navigation, legal links and accessible back-
 test("mobile navigation opens and closes with Escape and link selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const button = page.getByRole("button", { name: "Open navigation" });
+  const button = page.locator(".mobile-menu-button");
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".site-header")).toHaveClass(/menu-open/);
