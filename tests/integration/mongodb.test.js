@@ -14,6 +14,7 @@ const Roadmap = require("../../server/models/Roadmap");
 const { deleteOwnedAccountData } = require("../../server/account-data");
 const { upsertDailySnapshot } = require("../../server/snapshots");
 const { consumePasswordResetToken } = require("../../server/password-reset");
+const { incrementRateLimitCounter, readProfileCacheRecord, writeProfileCacheRecord } = require("../../server/shared-storage");
 
 test("MongoDB replica-set account deletion, owner isolation and optimistic concurrency", {
   skip: !enabled && "Set MONGODB_URI to a MongoDB replica-set test database."
@@ -28,6 +29,27 @@ test("MongoDB replica-set account deletion, owner isolation and optimistic concu
   });
 
   await mongoose.connection.dropDatabase();
+  const sharedBucketKey = "integration-rate-limit:" + crypto.randomUUID();
+  const sharedCounters = await Promise.all(Array.from({ length: 8 }, () =>
+    incrementRateLimitCounter(sharedBucketKey, 60000)
+  ));
+  assert.deepEqual(
+    sharedCounters.map((item) => item.count).sort((a, b) => a - b),
+    [1, 2, 3, 4, 5, 6, 7, 8]
+  );
+
+  const sharedCacheKey = "integration-profile-cache:" + crypto.randomUUID();
+  const sharedCachePayload = JSON.stringify({
+    schemaVersion: 1,
+    cachedAtMs: Date.now(),
+    value: { username: "integration_user", solved: 42 }
+  });
+  assert.equal(await writeProfileCacheRecord(sharedCacheKey, sharedCachePayload, 300), true);
+  const sharedCacheRead = await readProfileCacheRecord(sharedCacheKey);
+  assert.equal(sharedCacheRead.payload, sharedCachePayload);
+  await mongoose.connection.db.collection("leetmetric_rate_limits").deleteOne({ _id: sharedBucketKey });
+  await mongoose.connection.db.collection("leetmetric_profile_cache").deleteOne({ _id: sharedCacheKey });
+
   await Promise.all([
     User.init(), ProfileSnapshot.init(), Goal.init(), RevisionItem.init(),
     CodePaste.init(), IntegrationTicket.init(), Roadmap.init()

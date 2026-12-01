@@ -65,7 +65,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - The Code Review Lab is static pattern matching. It is not an AST-based compiler, AI reviewer, execution sandbox, complexity proof or correctness verifier.
 - Interview preparation self-ratings are user-entered and stored in the current browser.
 - Progress exports include private snapshots only when the signed-in account has saved the selected username.
-- When Upstash is configured, rate-limit counters are shared atomically across serverless instances and normalized public profile snapshots are cached in a shared namespaced store (5-minute developer profile TTL; LeetCode cache up to 60-minute stale retention). Cache keys are SHA-256 digests, payloads are capped at 512 KB and cache records expire automatically. If it is absent or unavailable, the fallback caches and limits are bounded but process-local; neither fallback is globally shared. The Vercel production project requires both Upstash environment variables before shared caching is active there.
+- MongoDB now provides atomic rate-limit counters and TTL-backed shared profile-cache records across serverless instances when the configured database is reachable. Optional Upstash Redis can accelerate the same paths; if Redis is absent or unavailable, the handlers use MongoDB, then bounded process-local fallbacks only when shared storage is unavailable. Cache keys are SHA-256 digests, payloads are capped at 512 KB and records expire automatically.
 - The frontend remains static HTML/CSS/Vanilla JavaScript with Vercel Node.js functions. React/Vite and an Express service are not part of the current implementation.
 - Codeforces API calls are subject to the platform’s documented request-frequency limit; the serverless adapter adds per-instance pacing and caching, but cannot guarantee a global request schedule across separate serverless instances. GitHub public REST requests are subject to unauthenticated rate limits.
 - GitHub language and star totals use a bounded recent repository sample (up to 100 owner repositories), not all repositories.
@@ -87,8 +87,8 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Add a no-store database health endpoint and structured, allowlisted operational events that exclude account data and secrets.
 - [x] Add an hourly, opt-in GitHub Actions health monitor with optional webhook alerts.
 - [ ] Add broader operational dashboards, historical latency/error metrics and alert acknowledgement workflows.
-- [x] Add optional Upstash Redis-backed distributed rate limiting for state-changing APIs, with an in-memory fallback when unconfigured or unavailable.
-- [x] Add optional shared Redis profile-cache storage for normalized LeetCode, Codeforces and GitHub snapshots, with hashed namespaced keys, bounded TTLs, payload-size checks and local fallback.
+- [x] Add atomic MongoDB-backed distributed rate limiting and expiring shared profile-cache storage, avoiding a required third-party Redis service.
+- [x] Add optional Upstash Redis acceleration for rate limiting and shared profile caching, with MongoDB as the shared fallback and bounded in-memory limiting as the final fail-open path.
 
 ### P2 — AI-assisted learning and interview preparation
 - [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes.

@@ -78,7 +78,7 @@ The optional GitHub Actions uptime monitor checks the deployed `/api/health` URL
 
 Account routes return a service-unavailable response when required database or authentication configuration is missing. They do not create fake accounts or claim that an email was sent when email delivery is not configured.
 
-When both Upstash variables are present, public profile lookups and workspace/auth/contact routes that use the shared limiter use an atomic Redis script across serverless instances. LeetCode and developer profile snapshots also use namespaced shared Redis entries with bounded TTLs. If either setting is missing or Redis is unavailable, those routes fall back to a bounded in-memory limiter per function instance; that fallback is not globally distributed. The Paste Vault launch route uses the same shared limiter when Upstash is configured; it falls back to the bounded process-local limiter when Redis is absent or unavailable.
+When both Upstash variables are present, public profile lookups and workspace/auth/contact routes use an atomic Redis rate-limit script, and normalized LeetCode, Codeforces and GitHub snapshots use namespaced Redis entries with bounded TTLs. When Redis is not configured or unavailable, LeetMetric uses atomic MongoDB counters and expiring MongoDB cache records shared across serverless instances. The bounded process-local limiter is the final fail-open fallback only when shared storage is unavailable. Paste Vault launch uses the same shared limiter chain.
 
 ## Security controls
 

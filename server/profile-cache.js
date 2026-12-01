@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const { readProfileCacheRecord, writeProfileCacheRecord } = require("./shared-storage");
 
 const CACHE_KEY_PREFIX = "leetmetric:profile-cache:v1:";
 const CACHE_SCHEMA_VERSION = 1;
@@ -66,7 +67,11 @@ async function readSharedProfileCache(namespace, key, options = {}) {
   const redisKey = cacheKey(namespace, key);
   if (!redisKey) return null;
 
-  const raw = await executeRedisCommand(["GET", redisKey], options);
+  let raw = await executeRedisCommand(["GET", redisKey], options);
+  if (typeof raw !== "string") {
+    const sharedRecord = await readProfileCacheRecord(redisKey);
+    raw = sharedRecord ? sharedRecord.payload : null;
+  }
   if (typeof raw !== "string" || Buffer.byteLength(raw, "utf8") > MAX_CACHE_VALUE_BYTES) return null;
 
   try {
@@ -108,7 +113,8 @@ async function writeSharedProfileCache(namespace, key, value, ttlSeconds, option
     ["SET", redisKey, serialized, "EX", String(ttl)],
     options
   );
-  return result === "OK";
+  if (result === "OK") return true;
+  return writeProfileCacheRecord(redisKey, serialized, ttl, envelope.cachedAtMs);
 }
 
 module.exports = {
