@@ -249,7 +249,28 @@ The intelligence engine and Code Review Lab run in the browser. The Code Review 
 | Testing | Node.js built-in test runner, Playwright, axe-core |
 | CI | GitHub Actions |
 
-## Run locally
+
+### Advanced learning and community tools
+- **AI DSA Coach** — authenticated Socratic tutoring through an OpenAI-compatible provider. Requires server-side `AI_API_KEY` and `AI_MODEL`; optionally set `AI_BASE_URL`. No model key is exposed to the browser. The model does not execute or verify code.
+- **Private company preparation packs** — owner-scoped CRUD, version-checked updates, problem status tracking and JSON export. Packs are user-curated and are not represented as official employer question lists.
+- **Contest intelligence** — LeetCode public contest ranking/history and Codeforces public `user.rating` history, with transparent descriptive rating-change and volatility calculations.
+- **GitHub ownership verification** — temporary one-time challenge in the public GitHub profile bio, hashed server-side and expiring after 15 minutes. No GitHub OAuth or password is requested.
+- **Opt-in verified leaderboard** — shows only explicitly published profiles whose GitHub ownership was verified. Public fields are limited to display name, short bio, GitHub handle, saved LeetCode username and latest saved solved count. Email and private workspace data are excluded.
+- **Chrome Manifest V3 quick capture** — reads the current LeetCode problem title, canonical problem URL and best-effort difficulty when the user opens the extension, then opens the LeetMetric dashboard with a prefilled revision form. It does not scrape submission history or send page data to a third party.
+
+### AI and extension configuration
+The AI Coach is disabled until these server-side environment variables are configured:
+| Variable | Purpose |
+|---|---|
+| `AI_API_KEY` | Provider API key; server-side only. |
+| `AI_MODEL` | Model identifier supported by the provider. |
+| `AI_BASE_URL` | Optional OpenAI-compatible API base URL; defaults to `https://api.openai.com/v1`. |
+
+For the Chrome extension, open `chrome://extensions`, enable Developer mode, select **Load unpacked**, and choose the repository's `extension/` folder. It asks only for the active tab and scripting permission needed for the capture action. The extension currently targets the hosted LeetMetric dashboard URL; update `APP_URL` in `extension/popup.js` before using a different deployment.
+
+### Community verification and privacy boundaries
+GitHub ownership is checked by reading the public profile bio for a one-time challenge; the token expires after 15 minutes and its hash is stored in MongoDB. Remove the challenge from the bio after verification. Publication is a separate opt-in action. Public leaderboard entries use the latest profile snapshot saved to the account. The current community release is a verified, opt-in directory/leaderboard; it does not include posts, direct messages or comments, which require a separate moderation and abuse-reporting design.
+\n## Run locally
 
 ### Prerequisites
 - Node.js 22 or later.
