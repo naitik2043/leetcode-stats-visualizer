@@ -102,7 +102,7 @@
       const panel = header.querySelector(".account-menu-panel");
       if (!trigger || !panel) return;
       trigger.setAttribute("aria-expanded", "false");
-      trigger.setAttribute("aria-label", "Open account menu");
+      trigger.setAttribute("aria-label", `Open account menu for ${trigger.dataset.accountName || "your account"}`);
       panel.hidden = true;
       if (restoreFocus) trigger.focus();
     };
@@ -131,11 +131,11 @@
       accountActions.innerHTML = `
         <div class="account-menu-wrap">
           <button class="account-menu-trigger" type="button" aria-controls="account-menu-panel" aria-haspopup="true" aria-expanded="false" aria-label="Open account menu">
-            <span class="account-avatar" aria-hidden="true">${initials}</span><span class="account-trigger-copy"><strong class="account-trigger-name"></strong><small>Account</small></span>
+            <span class="account-avatar" aria-hidden="true"></span><span class="account-trigger-copy"><strong class="account-trigger-name"></strong><small>Account</small></span>
             <svg class="account-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"></path></svg>
           </button>
           <section class="account-menu-panel" id="account-menu-panel" aria-label="Account menu" hidden>
-            <div class="account-menu-identity"><span class="account-avatar account-avatar-large" aria-hidden="true">${initials}</span><div class="account-identity-copy"><strong class="account-identity-name"></strong><span class="account-identity-email"></span></div></div>
+            <div class="account-menu-identity"><span class="account-avatar account-avatar-large" aria-hidden="true"></span><div class="account-identity-copy"><strong class="account-identity-name"></strong><span class="account-identity-email"></span></div></div>
             <div class="account-menu-links">
               <a href="/dashboard.html"><span class="account-menu-icon" aria-hidden="true">⌂</span><span><strong>My dashboard</strong><small>Your progress and workspace</small></span></a>
               <a href="/dashboard.html#profile-settings"><span class="account-menu-icon" aria-hidden="true">◎</span><span><strong>Profile & preferences</strong><small>Manage your saved LeetCode profile</small></span></a>
@@ -146,6 +146,7 @@
           </section>
         </div>`;
 
+      accountActions.querySelectorAll(".account-avatar").forEach((avatar) => avatar.textContent = initials);
       accountActions.querySelector(".account-trigger-name").textContent = name;
       accountActions.querySelector(".account-identity-name").textContent = name;
       accountActions.querySelector(".account-identity-email").textContent = email;
@@ -153,6 +154,7 @@
       const panel = accountActions.querySelector(".account-menu-panel");
       const logout = accountActions.querySelector(".account-menu-logout");
       const status = accountActions.querySelector(".account-menu-status");
+      trigger.dataset.accountName = name;
       trigger.setAttribute("aria-label", `Open account menu for ${name}`);
       trigger.addEventListener("click", () => {
         const expanded = trigger.getAttribute("aria-expanded") === "true";
