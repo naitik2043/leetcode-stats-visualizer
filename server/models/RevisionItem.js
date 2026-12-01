@@ -17,10 +17,17 @@ const revisionItemSchema = new mongoose.Schema({
   },
   notes: { type: String, trim: true, maxlength: 1000, default: "" },
   status: { type: String, enum: ["queued", "reviewing", "mastered"], default: "queued" },
-  reviewedAt: { type: Date, default: null }
+  reviewedAt: { type: Date, default: null },
+  reviewRepetitions: { type: Number, min: 0, max: 100, default: 0 },
+  reviewIntervalDays: { type: Number, min: 0, max: 365, default: 0 },
+  reviewEaseFactor: { type: Number, min: 1.3, max: 4, default: 2.5 },
+  lastReviewQuality: { type: Number, min: 0, max: 5, default: null },
+  lastReviewedAt: { type: Date, default: null },
+  nextReviewAt: { type: Date, default: Date.now, index: true }
 }, { timestamps: true, versionKey: false });
 
 revisionItemSchema.index({ userId: 1, usernameKey: 1, status: 1, updatedAt: -1 });
+revisionItemSchema.index({ userId: 1, usernameKey: 1, status: 1, nextReviewAt: 1 });
 
 module.exports = mongoose.models.RevisionItem ||
   mongoose.model("RevisionItem", revisionItemSchema);
