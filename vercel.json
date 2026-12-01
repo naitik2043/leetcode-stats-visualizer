@@ -168,7 +168,8 @@
   "git": {
     "deploymentEnabled": {
       "feat/reliability-export-a11y": false,
-      "ops-metrics": false
+      "ops-metrics": false,
+      "feat/professional-site-experience": false
     }
   }
 }
