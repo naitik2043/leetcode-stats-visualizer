@@ -234,6 +234,20 @@
   }
   document.querySelectorAll(".footer-year").forEach((item) => item.textContent = new Date().getFullYear());
 
+  function safePostAuthPath() {
+    const candidate = new URLSearchParams(window.location.search).get("next") || "/dashboard.html";
+    if (!candidate.startsWith("/") || candidate.startsWith("//") || candidate.includes("\\")) {
+      return "/dashboard.html";
+    }
+    try {
+      const target = new URL(candidate, window.location.origin);
+      if (target.origin !== window.location.origin) return "/dashboard.html";
+      return target.pathname + target.search + target.hash;
+    } catch {
+      return "/dashboard.html";
+    }
+  }
+
   const status = (form, message, type) => {
     const target = form.querySelector(".form-status");
     if (!target) return;
@@ -287,7 +301,7 @@
         if (!response.ok) throw new Error(payload.error || "We couldn't complete that request. Please try again.");
         if (kind === "signup" || kind === "login") {
           status(form, "You're signed in. Opening your dashboard…", "success");
-          window.location.assign("/dashboard.html");
+          window.location.assign(safePostAuthPath());
         } else if (kind === "forgot") {
           status(form, payload.message || "If that address belongs to an account, password reset instructions will be sent.", "success");
         } else {
