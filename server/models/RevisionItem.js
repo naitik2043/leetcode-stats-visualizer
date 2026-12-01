@@ -10,6 +10,7 @@ const revisionItemSchema = new mongoose.Schema({
   topic: { type: String, trim: true, maxlength: 60, default: "" },
   attemptsBeforeAccepted: { type: Number, min: 1, max: 100, default: null },
   timeSpentMinutes: { type: Number, min: 1, max: 600, default: null },
+  timeSpentSeconds: { type: Number, min: 0, max: 36000, default: 0 },
   mistakeType: {
     type: String,
     enum: ["pattern-recognition", "edge-cases", "complexity", "implementation", "recall", "other"],
