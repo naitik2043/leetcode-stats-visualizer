@@ -69,7 +69,7 @@
               <a href="/roadmap.html" ${active("/roadmap.html")}>DSA roadmap</a><a href="/code-lab.html" ${active("/code-lab.html")}>Code review lab</a><a href="/readiness.html" ${active("/readiness.html")}>Interview readiness</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Mock interview</a><a href="/reports.html" ${active("/reports.html")}>Progress reports</a>
             </section>
             <section class="site-menu-group" aria-labelledby="menu-workspace-title"><h2 id="menu-workspace-title">Your workspace</h2>
-              <a href="/dashboard.html" ${active("/dashboard.html")}>Personal dashboard</a><a href="/dashboard.html#overview">Profile overview</a><a href="/dashboard.html#analytics">Analytics</a><a href="/dashboard.html#history">Progress history</a><a href="/dashboard.html#goals">Practice goals</a><a href="/dashboard.html#revision-queue">Revision queue</a><a href="/dashboard.html#planner">Planner</a><a href="/dashboard.html#code-vault">Code Vault</a>
+              <a href="/dashboard.html" ${active("/dashboard.html")}>Personal dashboard</a><a href="/dashboard.html#overview">Profile overview</a><a href="/dashboard.html#analytics">Analytics</a><a href="/dashboard.html#history">Progress history</a><a href="/dashboard.html#goals">Practice goals</a><a href="/dashboard.html#revision-queue">Revision queue</a><a href="/dashboard.html#planner">Planner</a><a href="/dashboard.html#share-card">Share card</a><a href="/dashboard.html#code-vault">Code Vault</a>
             </section>
             <section class="site-menu-group" aria-labelledby="menu-help-title"><h2 id="menu-help-title">Help & information</h2>
               <a href="/about.html" ${active("/about.html")}>About LeetMetric</a><a href="/faq.html" ${active("/faq.html")}>FAQs</a><a href="/contact.html" ${active("/contact.html")}>Contact</a><a href="/privacy.html" ${active("/privacy.html")}>Privacy policy</a><a href="/terms.html" ${active("/terms.html")}>Terms of use</a><a href="https://github.com/naitik2043/leetcode-stats-visualizer" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
@@ -186,7 +186,10 @@
       .catch(() => { /* Public navigation remains usable if account lookup is unavailable. */ });
 
     document.addEventListener("pointerdown", (event) => {
-      if (!header.contains(event.target)) { closeSiteMenu(); closeAccountMenu(); }
+      if (!siteMenuPanel.contains(event.target) && !siteMenuButton.contains(event.target)) closeSiteMenu();
+      const accountTrigger = header.querySelector(".account-menu-trigger");
+      const accountPanel = header.querySelector(".account-menu-panel");
+      if (accountTrigger && accountPanel && !accountTrigger.contains(event.target) && !accountPanel.contains(event.target)) closeAccountMenu();
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
