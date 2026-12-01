@@ -28,7 +28,8 @@
           level: document.getElementById("coach-level").value,
           question,
           code: document.getElementById("coach-code").value,
-          context: document.getElementById("coach-context").value
+          context: document.getElementById("coach-context").value,
+          aiProviderConsent: true
         })
       });
       const payload = await response.json().catch(() => ({}));
