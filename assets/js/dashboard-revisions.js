@@ -6,6 +6,9 @@
   let savedUsername = "";
   let items = [];
   let submitting = false;
+  let activeFilter = "all";
+  let activeTimer = null;
+  let timerInterval = null;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -18,6 +21,75 @@
     if (!statusBox) return;
     statusBox.textContent = text;
     statusBox.className = "feature-status show" + (kind ? " " + kind : "");
+  }
+
+  function reviewState(item, now = Date.now()) {
+    if (item.status === "mastered") return "mastered";
+    const date = new Date(item.nextReviewAt || item.createdAt || now);
+    if (Number.isNaN(date.getTime())) return "due";
+    return date.getTime() <= now ? "due" : "upcoming";
+  }
+
+  function reviewLabel(item) {
+    const state = reviewState(item);
+    if (state === "mastered") return "Mastered";
+    const next = new Date(item.nextReviewAt || item.createdAt || Date.now());
+    const delta = next.getTime() - Date.now();
+    if (state === "due") {
+      const overdueDays = Math.floor(Math.max(0, -delta) / 86400000);
+      return overdueDays > 0 ? "Overdue " + overdueDays + "d" : "Due now";
+    }
+    const days = Math.max(1, Math.ceil(delta / 86400000));
+    return days === 1 ? "Due tomorrow" : "Due in " + days + "d";
+  }
+
+  function formatDuration(totalSeconds) {
+    const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainder = seconds % 60;
+    return hours
+      ? String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0")
+      : String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
+  }
+
+  function updateTimerDisplay() {
+    if (!activeTimer) return;
+    const node = list && list.querySelector('[data-revision-timer="' + activeTimer.id + '"]');
+    if (!node) return;
+    const elapsed = Math.floor((Date.now() - activeTimer.startedAt) / 1000);
+    node.textContent = formatDuration(activeTimer.baseSeconds + elapsed);
+  }
+
+  function startTimer(item) {
+    if (activeTimer && activeTimer.id !== item.id) {
+      message("Stop and save the active problem timer before starting another.", "error");
+      return;
+    }
+    if (activeTimer && activeTimer.id === item.id) {
+      stopTimer();
+      return;
+    }
+    activeTimer = {
+      id: item.id,
+      startedAt: Date.now(),
+      baseSeconds: Number(item.timeSpentSeconds) || 0
+    };
+    render();
+    timerInterval = window.setInterval(updateTimerDisplay, 1000);
+    message("Practice timer started for " + item.title + ".", "success");
+  }
+
+  async function stopTimer() {
+    if (!activeTimer) return;
+    const current = activeTimer;
+    if (timerInterval) window.clearInterval(timerInterval);
+    timerInterval = null;
+    const additionalSeconds = Math.max(1, Math.floor((Date.now() - current.startedAt) / 1000));
+    const totalSeconds = Math.min(36000, current.baseSeconds + additionalSeconds);
+    activeTimer = null;
+    render();
+    await updateItem(current.id, { timeSpentSeconds: totalSeconds });
   }
 
   function dateLabel(value) {
@@ -42,7 +114,8 @@
   function render() {
     if (!list) return;
     list.replaceChildren();
-    if (count) count.textContent = items.length + " / 100 ITEMS";
+    const dueCount = items.filter((item) => reviewState(item) === "due").length;
+    if (count) count.textContent = dueCount + " DUE · " + items.length + " ITEMS";
 
     if (!savedUsername) {
       list.append(element("p", "workspace-empty-state", "Save a preferred LeetCode profile to start a private revision queue."));
@@ -62,10 +135,27 @@
       other: "Other"
     };
 
-    const statusOrder = { queued: 0, reviewing: 1, mastered: 2 };
-    const orderedItems = items.slice().sort((a, b) =>
-      (statusOrder[a.status] ?? 3) - (statusOrder[b.status] ?? 3)
-    );
+    const visibleItems = items.filter((item) => {
+      const state = reviewState(item);
+      if (activeFilter === "due") return state === "due";
+      if (activeFilter === "upcoming") return state === "upcoming";
+      if (activeFilter === "mastered") return state === "mastered";
+      return true;
+    });
+    if (visibleItems.length === 0) {
+      const emptyText = activeFilter === "due" ? "No reviews are due. Your next review will appear here when scheduled."
+        : activeFilter === "upcoming" ? "No upcoming reviews are scheduled."
+        : activeFilter === "mastered" ? "No mastered problems yet. Complete successful review cycles to build mastery."
+        : "Your revision queue is empty. Add a problem you want to revisit after your next practice session.";
+      list.append(element("p", "workspace-empty-state", emptyText));
+      return;
+    }
+    const orderedItems = visibleItems.slice().sort((a, b) => {
+      const stateOrder = { due: 0, upcoming: 1, mastered: 2 };
+      const difference = stateOrder[reviewState(a)] - stateOrder[reviewState(b)];
+      if (difference !== 0) return difference;
+      return new Date(a.nextReviewAt || a.createdAt || 0) - new Date(b.nextReviewAt || b.createdAt || 0);
+    });
 
     orderedItems.forEach((item) => {
       const card = element("article", "revision-item");
@@ -76,13 +166,18 @@
       meta.append(
         element("span", "revision-badge", item.difficulty),
         element("span", "revision-badge revision-badge-muted", item.topic || "Topic not set"),
-        element("span", "revision-badge revision-badge-muted", labels[item.mistakeType] || "Other")
+        element("span", "revision-badge revision-badge-muted", labels[item.mistakeType] || "Other"),
+        element("span", "revision-badge " + (reviewState(item) === "due" ? "revision-badge-due" : "revision-badge-muted"),
+          reviewLabel(item))
       );
       if (Number.isInteger(item.attemptsBeforeAccepted) && item.attemptsBeforeAccepted > 0) {
         meta.append(element("span", "revision-badge revision-badge-muted", "Accepted in " + item.attemptsBeforeAccepted + " attempt(s)"));
       }
       if (Number.isInteger(item.timeSpentMinutes) && item.timeSpentMinutes > 0) {
-        meta.append(element("span", "revision-badge revision-badge-muted", item.timeSpentMinutes + " min logged"));
+        meta.append(element("span", "revision-badge revision-badge-muted", item.timeSpentMinutes + " min manual"));
+      }
+      if (Number.isInteger(item.timeSpentSeconds) && item.timeSpentSeconds > 0) {
+        meta.append(element("span", "revision-badge revision-badge-muted", formatDuration(item.timeSpentSeconds) + " timed"));
       }
       heading.append(meta);
       const statusWrap = element("label", "revision-status-control");
@@ -105,6 +200,31 @@
       top.append(heading, statusWrap);
 
       card.append(top);
+
+      const practiceActions = element("div", "revision-practice-actions");
+      const timerButton = element("button", "revision-timer-button",
+        activeTimer && activeTimer.id === item.id ? "Stop & save timer" : "Start timer");
+      timerButton.type = "button";
+      timerButton.setAttribute("aria-label",
+        (activeTimer && activeTimer.id === item.id ? "Stop and save" : "Start") + " practice timer for " + item.title);
+      timerButton.addEventListener("click", () => startTimer(item));
+      const timerDisplay = element("span", "revision-timer-display",
+        formatDuration((Number(item.timeSpentSeconds) || 0) +
+          (activeTimer && activeTimer.id === item.id ? Math.floor((Date.now() - activeTimer.startedAt) / 1000) : 0)));
+      timerDisplay.setAttribute("data-revision-timer", item.id);
+      practiceActions.append(timerButton, timerDisplay);
+
+      const reviewActions = element("div", "revision-rating-controls");
+      reviewActions.setAttribute("role", "group");
+      reviewActions.setAttribute("aria-label", "Record recall quality for " + item.title);
+      [["Again", 1], ["Hard", 3], ["Good", 4], ["Easy", 5]].forEach(([label, quality]) => {
+        const rating = element("button", "revision-rating-button", label);
+        rating.type = "button";
+        rating.addEventListener("click", () => updateItem(item.id, { reviewQuality: quality }));
+        reviewActions.append(rating);
+      });
+      card.append(practiceActions, reviewActions);
+
       if (item.problemUrl) {
         const link = element("a", "revision-problem-link", "Open problem ↗");
         link.href = item.problemUrl;
@@ -199,6 +319,16 @@
       }
     });
   }
+
+  document.querySelectorAll("[data-revision-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeFilter = button.getAttribute("data-revision-filter") || "all";
+      document.querySelectorAll("[data-revision-filter]").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      render();
+    });
+  });
 
   document.addEventListener("leetmetric:workspace-ready", (event) => {
     const nextUsername = String(event.detail && event.detail.username || "").trim();
