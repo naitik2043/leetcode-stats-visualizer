@@ -113,6 +113,11 @@ test("new product pages, API rewrites and browser extension files are present", 
   assert.match(coachApi, /AI_API_KEY/);
   assert.match(coachApi, /rateLimitShared/);
   assert.match(coachApi, /aiProviderConsent !== true/);
+  const dashboardAuth = fs.readFileSync(path.join(root, "assets/js/dashboard.js"), "utf8");
+  assert.match(dashboardAuth, /searchParams.set\("next", next/);
+  const siteScript = fs.readFileSync(path.join(root, "assets/js/site.js"), "utf8");
+  assert.match(siteScript, /function safePostAuthPath/);
+  assert.match(siteScript, /target.origin !== window.location.origin/);
   assert.doesNotMatch(coachApi, /res\.status\(200\)\.json\(\{[^}]*apiKey/i);
 });
 
