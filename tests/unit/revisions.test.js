@@ -72,3 +72,30 @@ test("allows clearing previously recorded attempt and time fields", () => {
   assert.equal(update.attemptsBeforeAccepted, null);
   assert.equal(update.timeSpentMinutes, null);
 });
+
+test("normalizes timer duration as bounded, exact seconds", () => {
+  const item = normalizeRevisionCreate({
+    title: "Sliding Window", difficulty: "Medium", timeSpentSeconds: "95"
+  });
+  assert.equal(item.timeSpentSeconds, 95);
+  assert.throws(() => normalizeRevisionCreate({
+    title: "Too long", difficulty: "Hard", timeSpentSeconds: "36001"
+  }), { code: "INVALID_REVISION" });
+  assert.throws(() => normalizeRevisionUpdate({ timeSpentSeconds: "-1" }), { code: "INVALID_REVISION" });
+});
+
+test("schedules a revision with the SM-2 review quality input", () => {
+  const now = new Date("2026-12-02T00:00:00.000Z");
+  const update = normalizeRevisionUpdate({ reviewQuality: 4 }, {}, { now });
+  assert.equal(update.reviewRepetitions, 1);
+  assert.equal(update.reviewIntervalDays, 1);
+  assert.equal(update.status, "reviewing");
+  assert.equal(update.nextReviewAt.toISOString(), "2026-12-03T00:00:00.000Z");
+  assert.equal(update.lastReviewQuality, 4);
+});
+
+test("rejects an out-of-range spaced repetition quality", () => {
+  assert.throws(() => normalizeRevisionUpdate({ reviewQuality: 6 }, {}, {
+    now: new Date("2026-12-02T00:00:00.000Z")
+  }), { code: "INVALID_REVISION" });
+});
