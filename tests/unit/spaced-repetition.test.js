@@ -12,14 +12,15 @@ test("first successful recall schedules the next review in one day", () => {
   assert.equal(result.status, "reviewing");
 });
 
-test("SM-2 grows intervals after successive successful reviews", () => {
+test("SM-2 grows intervals after successive successful reviews without auto-declaring mastery", () => {
   const first = scheduleReview({}, 4, BASE);
   const second = scheduleReview(first, 4, first.nextReviewAt);
   const third = scheduleReview(second, 5, second.nextReviewAt);
   assert.equal(second.reviewIntervalDays, 6);
   assert.equal(third.reviewRepetitions, 3);
   assert.ok(third.reviewIntervalDays > second.reviewIntervalDays);
-  assert.equal(third.status, "mastered");
+  assert.equal(third.status, "reviewing");
+  assert.equal(third.reviewedAt, null);
 });
 
 test("failed recall resets repetitions and schedules a one-day retry", () => {
