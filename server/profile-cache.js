@@ -70,7 +70,8 @@ async function readSharedProfileCache(namespace, key, options = {}) {
   let raw = await executeRedisCommand(["GET", redisKey], options);
   if (typeof raw !== "string") {
     try {
-      const sharedRecord = await readProfileCacheRecord(redisKey);
+      const readMongoRecord = options.readMongoCacheRecord || readProfileCacheRecord;
+      const sharedRecord = await readMongoRecord(redisKey);
       raw = sharedRecord ? sharedRecord.payload : null;
     } catch {
       // Shared MongoDB storage is an optional optimization. Upstream fetches
@@ -121,7 +122,8 @@ async function writeSharedProfileCache(namespace, key, value, ttlSeconds, option
   );
   if (result === "OK") return true;
   try {
-    return await writeProfileCacheRecord(redisKey, serialized, ttl, envelope.cachedAtMs);
+    const writeMongoRecord = options.writeMongoCacheRecord || writeProfileCacheRecord;
+    return await writeMongoRecord(redisKey, serialized, ttl, envelope.cachedAtMs);
   } catch {
     // Do not make an otherwise successful public profile response fail merely
     // because an optional shared cache could not be reached.
