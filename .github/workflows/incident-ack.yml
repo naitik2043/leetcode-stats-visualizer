@@ -1,0 +1,20 @@
+name: Acknowledge operations incident
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  issues: write
+jobs:
+  acknowledge:
+    if: github.event.issue.pull_request == null && github.event.comment.body == '/ack' && contains(github.event.issue.labels.*.name, 'ops-alert') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'COLLABORATOR' || github.event.comment.author_association == 'MEMBER')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark the incident as acknowledged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.comment.user.login }}
+        run: |
+          gh label create ops-acknowledged --color 1D76DB --description "Operations incident acknowledged by a maintainer" --force >/dev/null 2>&1 || true
+          gh issue edit "$ISSUE_NUMBER" --add-label ops-acknowledged
+          gh issue comment "$ISSUE_NUMBER" --body "Acknowledged by @$ACTOR. The incident remains open until a successful health check confirms recovery."

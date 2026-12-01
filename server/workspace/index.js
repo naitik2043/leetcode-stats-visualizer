@@ -33,6 +33,7 @@ const { normalizeRoadmapInput, normalizeRoadmapUpdate } = require("../roadmaps")
 const { logEvent } = require("../observability");
 const { deleteOwnedAccountData } = require("../account-data");
 const { workspacePathSegments } = require("./path");
+const { normalizeCodeVaultExportOptions, serializeCodeVaultItem, buildCodeVaultChunk, buildWorkspaceCsv } = require("../exports");
 
 function isConfigurationError(error) {
   return error.code === "DATABASE_NOT_CONFIGURED" || error.code === "AUTH_NOT_CONFIGURED";
@@ -181,12 +182,21 @@ async function handleAccountDeletion(req, res) {
 async function handleAccountExport(req, res) {
   if (req.method !== "GET") return methodNotAllowed(req, res, "GET");
   if (!enforceSameOrigin(req, res)) return;
-  if (!await rateLimitShared(req, res, "account-export", 3, 60 * 60 * 1000)) return;
+  const section = Array.isArray(req.query?.section) ? req.query.section[0] : req.query?.section;
+  const format = Array.isArray(req.query?.format) ? req.query.format[0] : req.query?.format;
+  if (section && section !== "codeVault") return json(res, 400, { error: "Choose a supported account export section." });
+  if (format && format !== "csv") return json(res, 400, { error: "Choose JSON or CSV workspace export." });
+  if (section && format) return json(res, 400, { error: "Request one export format at a time." });
+  const kind = section === "codeVault" ? "code-vault" : format === "csv" ? "csv" : "json";
+  const maxRequests = kind === "code-vault" ? 60 : kind === "csv" ? 10 : 3;
+  if (!await rateLimitShared(req, res, "account-export-" + kind, maxRequests, 60 * 60 * 1000)) return;
 
   try {
     await connectToDatabase();
     const user = await getSessionUser(req);
     if (!user) return json(res, 401, { error: "Sign in to export your account data." });
+    if (section === "codeVault") return await handleCodeVaultExport(req, res, user);
+    if (format === "csv") return await handleWorkspaceCsvExport(req, res, user);
 
     const userId = user._id;
     const [snapshots, goals, revisions, roadmaps, snippetStats] = await Promise.all([
@@ -207,34 +217,14 @@ async function handleAccountExport(req, res) {
     const codeVaultContentBytes = snippetStats[0]?.contentBytes || 0;
     if (codeVaultCount > 200 || codeVaultContentBytes > 3 * 1024 * 1024) {
       return json(res, 413, {
-        error: "Your Code Vault export exceeds the safe 3 MB snippet-content limit. Export or archive some snippets first, then retry."
+        error: "Your Code Vault is larger than the single-file JSON export limit. Use the CSV workspace export and download Code Vault snippets in numbered JSON chunks."
       });
     }
 
     const codeVaultItems = await CodePaste.find({ userId })
       .select("title content language category problemTitle problemUrl difficulty topic approach timeComplexity spaceComplexity keyTakeaway tags visibility isPinned history createdAt updatedAt")
       .sort({ createdAt: 1 }).limit(200).lean();
-    const safeCodeVaultItems = codeVaultItems.map((item) => ({
-      id: String(item._id),
-      title: item.title,
-      content: item.content,
-      language: item.language,
-      category: item.category,
-      problemTitle: item.problemTitle,
-      problemUrl: item.problemUrl,
-      difficulty: item.difficulty,
-      topic: item.topic,
-      approach: item.approach,
-      timeComplexity: item.timeComplexity,
-      spaceComplexity: item.spaceComplexity,
-      keyTakeaway: item.keyTakeaway,
-      tags: item.tags,
-      visibility: item.visibility,
-      isPinned: item.isPinned,
-      history: item.history,
-      createdAt: item.createdAt,
-      updatedAt: item.updatedAt
-    }));
+    const safeCodeVaultItems = codeVaultItems.map(serializeCodeVaultItem);
 
     const payload = {
       schemaVersion: 1,
@@ -261,7 +251,7 @@ async function handleAccountExport(req, res) {
     };
     const serialized = JSON.stringify(payload);
     if (Buffer.byteLength(serialized, "utf8") > 4 * 1024 * 1024) {
-      return json(res, 413, { error: "Your account export exceeds the 4 MB response limit. Export or archive some Code Vault content and retry." });
+      return json(res, 413, { error: "Your account export exceeds the 4 MB single-file limit. Use the CSV workspace export and download Code Vault snippets in numbered JSON chunks." });
     }
     const filename = "leetmetric-account-export-" + payload.exportedAt.slice(0, 10) + ".json";
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -272,6 +262,59 @@ async function handleAccountExport(req, res) {
     if (isConfigurationError(error)) return sendConfigurationError(res, "Account export is unavailable until account storage is configured.");
     logFailure("account_data_export_failed", error);
     return json(res, 500, { error: "Unable to export your account data right now." });
+  }
+}
+
+async function handleCodeVaultExport(req, res, user) {
+  let options;
+  try { options = normalizeCodeVaultExportOptions(req.query || {}); }
+  catch (error) { return json(res, 400, { error: error.message || "Invalid Code Vault export request." }); }
+
+  try {
+    const filter = { userId: user._id };
+    if (options.cursor) filter._id = { $gt: new mongoose.Types.ObjectId(options.cursor) };
+    const items = await CodePaste.find(filter)
+      .select("title content language category problemTitle problemUrl difficulty topic approach timeComplexity spaceComplexity keyTakeaway tags visibility isPinned history createdAt updatedAt")
+      .sort({ _id: 1 }).limit(options.limit + 1).lean();
+    const payload = buildCodeVaultChunk(items, options);
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="leetmetric-code-vault-' + (options.cursor || "first") + '.json"');
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).send(JSON.stringify(payload));
+  } catch (error) {
+    if (error.code === "EXPORT_ITEM_TOO_LARGE") return json(res, 413, { error: error.message });
+    logFailure("code_vault_chunk_export_failed", error);
+    return json(res, 500, { error: "Unable to export this Code Vault chunk right now." });
+  }
+}
+
+async function handleWorkspaceCsvExport(req, res, user) {
+  try {
+    const userId = user._id;
+    const [snapshots, goals, revisions, roadmaps] = await Promise.all([
+      ProfileSnapshot.find({ userId }).sort({ dateKey: 1 }).limit(180).lean(),
+      Goal.find({ userId }).sort({ createdAt: 1 }).limit(100).lean(),
+      RevisionItem.find({ userId }).sort({ createdAt: 1 }).limit(100).lean(),
+      Roadmap.find({ userId }).sort({ createdAt: 1 }).limit(20).lean()
+    ]);
+    const csv = buildWorkspaceCsv({
+      account: publicUser(user),
+      snapshots: snapshots.map(snapshotPayload),
+      goals,
+      revisions: revisions.map(revisionPayload),
+      roadmaps: roadmaps.map(roadmapPayload)
+    });
+    if (Buffer.byteLength(csv, "utf8") > 4 * 1024 * 1024) {
+      return json(res, 413, { error: "The CSV workspace export is larger than 4 MB. Export individual data sections separately." });
+    }
+    const filename = "leetmetric-workspace-export-" + new Date().toISOString().slice(0, 10) + ".csv";
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="' + filename + '"');
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).send(csv);
+  } catch (error) {
+    logFailure("workspace_csv_export_failed", error);
+    return json(res, 500, { error: "Unable to export the workspace CSV right now." });
   }
 }
 

@@ -86,3 +86,15 @@ test("roadmap generation labels stale data and keeps a browser copy when account
   const localCopy = await page.evaluate(() => localStorage.getItem("leetmetric-roadmap:sample_user:7"));
   expect(localCopy).not.toBeNull();
 });
+
+
+test("password reset tokens are read from the URL fragment and removed from browser history", async ({ page }) => {
+  const token = "a".repeat(64);
+  for (const suffix of ["#token=" + token, "?token=" + token]) {
+    await page.goto("/reset-password.html" + suffix);
+    await expect(page.locator("#reset-token")).toHaveValue(token);
+    await expect.poll(() => new URL(page.url()).hash).toBe("");
+    expect(new URL(page.url()).searchParams.has("token")).toBe(false);
+    expect(page.url()).not.toContain(token);
+  }
+});

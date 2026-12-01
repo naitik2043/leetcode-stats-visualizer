@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script src="/assets/js/theme-init.js"></script>
+<meta name="theme-color" content="#090d18"><meta name="description" content="LeetMetric service health, historical uptime, endpoint latency and incident status.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Operations Status | LeetMetric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/operations.css"></head><body>
+<div id="site-header"></div><main class="page-main operations-main">
+<section class="page-hero"><div class="page-kicker">SERVICE TRANSPARENCY</div><h1 class="page-title">Operations, <span style="color:var(--page-accent)">in the open.</span></h1>
+<p class="page-lead">Live database health and scheduled availability checks. Historical figures are based on hourly GitHub Actions probes and are not a contractual uptime commitment.</p>
+<div class="ops-toolbar"><span id="last-checked" class="ops-muted" role="status">Checking service…</span><button id="refresh-ops" class="ops-button" type="button">Refresh status</button></div></section>
+<section class="ops-metrics" aria-label="Current service metrics">
+<article class="ops-card ops-primary"><span class="ops-label">LIVE SERVICE</span><strong id="service-state" class="ops-value" data-state="loading">Checking</strong><small id="service-detail">Fetching the live health endpoint.</small></article>
+<article class="ops-card"><span class="ops-label">DATABASE</span><strong id="database-state" class="ops-value">—</strong><small id="database-detail">MongoDB ping status</small></article>
+<article class="ops-card"><span class="ops-label">24-HOUR SUCCESS</span><strong id="success-rate" class="ops-value">—</strong><small id="success-detail">Waiting for scheduled checks</small></article>
+<article class="ops-card"><span class="ops-label">AVG. CHECK LATENCY</span><strong id="average-latency" class="ops-value">—</strong><small id="latency-detail">External endpoint response time</small></article></section>
+<section class="ops-section-grid"><article class="ops-panel"><div class="ops-panel-heading"><div><span class="page-kicker">INCIDENTS</span><h2>Open incidents</h2></div><span id="incident-count" class="ops-pill">Loading</span></div>
+<div id="incident-list" class="ops-empty" role="status">Checking the public incident register…</div><p class="ops-footnote">Incidents are tracked as GitHub issues. To acknowledge an active incident, comment <code>/ack</code> on its issue. Recovery checks close resolved incidents automatically.</p></article>
+<article class="ops-panel"><div class="ops-panel-heading"><div><span class="page-kicker">MONITORING</span><h2>How this is measured</h2></div></div>
+<div class="ops-explainer"><p><strong>Live check:</strong> the page requests <code>/api/health</code> directly and reports the current database ping result.</p>
+<p><strong>History:</strong> a scheduled GitHub Actions workflow records HTTP status, database status and measured response time once an hour.</p>
+<p><strong>Privacy:</strong> history contains operational status only. It does not store account identifiers, request bodies, IP addresses or authentication data.</p>
+<p><strong>Limit:</strong> scheduled samples are snapshots, not continuous monitoring. Averages can hide short interruptions between checks.</p></div><a class="ops-link" href="https://github.com/naitik2043/leetcode-stats-visualizer/actions/workflows/health-monitor.yml">View monitoring workflow ↗</a></article></section>
+<section class="ops-panel"><div class="ops-panel-heading"><div><span class="page-kicker">RECENT HISTORY</span><h2>Hourly health checks</h2></div><span id="history-range" class="ops-muted">Last 24 hours</span></div>
+<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th scope="col">Checked at (UTC)</th><th scope="col">Result</th><th scope="col">HTTP</th><th scope="col">Database</th><th scope="col">Latency</th></tr></thead><tbody id="history-rows"><tr><td colspan="5" class="ops-empty-cell">Loading historical checks…</td></tr></tbody></table></div>
+<p id="history-note" class="ops-footnote">Historical monitoring data is being loaded.</p></section></main><div id="site-footer"></div><script src="/assets/js/site.js" defer></script><script src="/assets/js/operations.js" defer></script></body></html>

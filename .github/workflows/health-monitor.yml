@@ -1,59 +1,146 @@
 name: Uptime health monitor
-
 on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
-
 permissions:
-  contents: read
-
+  contents: write
+  issues: write
 concurrency:
   group: leetmetric-uptime-monitor
   cancel-in-progress: false
-
 jobs:
   health:
     name: Check production health
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Check health endpoint
+      - name: Check out main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Probe the production health endpoint
+        id: health
+        continue-on-error: true
         env:
           HEALTHCHECK_URL: ${{ secrets.LEETMETRIC_HEALTHCHECK_URL }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          if [[ -z "$HEALTHCHECK_URL" ]]; then HEALTHCHECK_URL="https://leetmetric-sooty.vercel.app/api/health"; fi
+          if [[ "$HEALTHCHECK_URL" != https://*/api/health ]]; then
+            echo "::error::LEETMETRIC_HEALTHCHECK_URL must be an HTTPS URL ending in /api/health."
+            echo "status=failed" >> "$GITHUB_OUTPUT"; echo "http_status=0" >> "$GITHUB_OUTPUT"
+            echo "database_status=unknown" >> "$GITHUB_OUTPUT"; echo "duration_ms=0" >> "$GITHUB_OUTPUT"; exit 1
+          fi
+          response_file="$(mktemp)"; trap 'rm -f "$response_file"' EXIT
+          start_ms="$(date +%s%3N)"
+          metadata="$(curl --silent --show-error --location --max-time 15 --retry 2 --retry-all-errors --retry-delay 5 --output "$response_file" --write-out "%{http_code} %{time_total}" "$HEALTHCHECK_URL" 2>/dev/null || true)"
+          end_ms="$(date +%s%3N)"; duration_ms="$(( end_ms - start_ms ))"
+          http_status="${metadata%% *}"; if [[ -z "$http_status" || "$http_status" == "$metadata" ]]; then http_status="0"; fi
+          service_status="$(jq -r '.status // "unknown"' "$response_file" 2>/dev/null || echo "unknown")"
+          database_status="$(jq -r '.checks.database // "unknown"' "$response_file" 2>/dev/null || echo "unknown")"
+          check_status="failed"
+          if [[ "$http_status" == "200" && "$service_status" == "ok" && "$database_status" == "ok" ]]; then check_status="ok"; fi
+          echo "status=$check_status" >> "$GITHUB_OUTPUT"; echo "http_status=$http_status" >> "$GITHUB_OUTPUT"
+          echo "database_status=$database_status" >> "$GITHUB_OUTPUT"; echo "duration_ms=$duration_ms" >> "$GITHUB_OUTPUT"
+          if [[ "$check_status" != "ok" ]]; then echo "::error::LeetMetric health check failed (HTTP ${http_status}, service=${service_status}, database=${database_status})."; exit 1; fi
+          echo "LeetMetric is healthy. Database ping completed successfully."
+      - name: Load previous operations history
+        if: always()
+        run: |
+          git fetch origin ops-metrics:refs/remotes/origin/ops-metrics || true
+          if git show-ref --verify --quiet refs/remotes/origin/ops-metrics; then
+            git show origin/ops-metrics:docs/ops-history.json > "$RUNNER_TEMP/ops-history-existing.json"
+          else
+            printf '{"schemaVersion":1,"records":[]}\n' > "$RUNNER_TEMP/ops-history-existing.json"
+          fi
+
+      - name: Prepare sanitized historical metric
+        if: always()
+        env:
+          HEALTH_STATUS: ${{ steps.health.outputs.status }}
+          HEALTH_HTTP_STATUS: ${{ steps.health.outputs.http_status }}
+          HEALTH_DATABASE_STATUS: ${{ steps.health.outputs.database_status }}
+          HEALTH_DURATION_MS: ${{ steps.health.outputs.duration_ms }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          HEALTH_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" \
+            node scripts/append-health-metric.js "$RUNNER_TEMP/ops-history-existing.json" "$RUNNER_TEMP/ops-history.json"
+      - name: Publish history to the non-deploying ops-metrics branch
+        if: always()
+        shell: bash
+        run: |
+          git fetch origin ops-metrics:refs/remotes/origin/ops-metrics || true
+          if git show-ref --verify --quiet refs/remotes/origin/ops-metrics; then
+            git checkout -B ops-metrics origin/ops-metrics
+          else
+            git checkout --orphan ops-metrics
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p docs
+          cp "$RUNNER_TEMP/ops-history.json" docs/ops-history.json
+          cat > vercel.json <<'JSON'
+          {
+            "$schema": "https://openapi.vercel.sh/vercel.json",
+            "git": { "deploymentEnabled": { "ops-metrics": false } }
+          }
+          JSON
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ops-history.json vercel.json
+          if git diff --cached --quiet; then echo "No metric changes to publish."; exit 0; fi
+          git commit -m "chore(ops): record health check $GITHUB_RUN_ID"; git push origin HEAD:ops-metrics
+      - name: Create or update a GitHub incident on failure
+        if: always() && steps.health.outputs.status != 'ok'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEALTH_HTTP_STATUS: ${{ steps.health.outputs.http_status }}
+          HEALTH_DATABASE_STATUS: ${{ steps.health.outputs.database_status }}
+          HEALTH_DURATION_MS: ${{ steps.health.outputs.duration_ms }}
           ALERT_WEBHOOK_URL: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
         shell: bash
         run: |
-          if [[ -z "$HEALTHCHECK_URL" ]]; then
-            echo "::notice::Uptime monitoring is not activated. Add LEETMETRIC_HEALTHCHECK_URL after the health endpoint has been deployed."
-            exit 0
+          set -euo pipefail
+          gh label create ops-alert --color E99695 --description "LeetMetric production health incident" --force >/dev/null 2>&1 || true
+          gh label create ops-acknowledged --color 1D76DB --description "Operations incident acknowledged by a maintainer" --force >/dev/null 2>&1 || true
+          issue_number="$(gh issue list --state open --label ops-alert --limit 1 --json number --jq '.[0].number // ""')"
+          incident_body="## LeetMetric health incident
+
+          The scheduled production health check failed.
+
+          - HTTP status: ${HEALTH_HTTP_STATUS:-unknown}
+          - Database status: ${HEALTH_DATABASE_STATUS:-unknown}
+          - Measured response time: ${HEALTH_DURATION_MS:-unknown} ms
+          - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          To acknowledge this incident, a repository owner, member or collaborator can comment exactly \`/ack\`. A successful later check will close the issue.
+
+          This issue contains operational status only. Do not add account information, IP addresses, request payloads or secrets."
+          if [[ -z "$issue_number" ]]; then gh issue create --title "[ops] Production health check failed" --body "$incident_body" --label ops-alert
+          else
+            acknowledged="$(gh issue view "$issue_number" --json labels --jq '[.labels[].name] | any(. == "ops-acknowledged")')"
+            if [[ "$acknowledged" != "true" ]]; then gh issue comment "$issue_number" --body "Health check is still failing. HTTP ${HEALTH_HTTP_STATUS:-unknown}; database ${HEALTH_DATABASE_STATUS:-unknown}. [Workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."; fi
           fi
-
-          if [[ "$HEALTHCHECK_URL" != https://*/api/health ]]; then
-            echo "::error::LEETMETRIC_HEALTHCHECK_URL must be an HTTPS URL ending in /api/health."
-            exit 1
+          if [[ -n "$ALERT_WEBHOOK_URL" ]]; then
+            payload="$(jq -n --arg text "LeetMetric production health check failed. Review the open ops-alert issue." '{text: $text}')"
+            curl --silent --show-error --max-time 10 -H "Content-Type: application/json" --data "$payload" "$ALERT_WEBHOOK_URL" >/dev/null || true
           fi
-
-          response_file="$(mktemp)"
-          trap 'rm -f "$response_file"' EXIT
-          http_status="$(curl --silent --show-error --location --max-time 15 \
-            --retry 2 --retry-all-errors --retry-delay 5 \
-            --output "$response_file" --write-out "%{http_code}" \
-            "$HEALTHCHECK_URL" 2>/dev/null || echo "000")"
-
-          service_status="$(jq -r '.status // "unknown"' "$response_file" 2>/dev/null || echo "unknown")"
-          database_status="$(jq -r '.checks.database // "unknown"' "$response_file" 2>/dev/null || echo "unknown")"
-
-          if [[ "$http_status" != "200" || "$service_status" != "ok" || "$database_status" != "ok" ]]; then
-            echo "::error::LeetMetric health check failed (HTTP ${http_status}, service=${service_status}, database=${database_status})."
-            if [[ -n "$ALERT_WEBHOOK_URL" ]]; then
-              message="LeetMetric health check failed: HTTP ${http_status}, service=${service_status}, database=${database_status}. Check the GitHub Actions run for details."
-              payload="$(jq -n --arg text "$message" '{text: $text}')"
-              curl --silent --show-error --max-time 10 \
-                -H "Content-Type: application/json" \
-                --data "$payload" "$ALERT_WEBHOOK_URL" >/dev/null || true
-            fi
-            exit 1
-          fi
-
-          echo "LeetMetric is healthy. Database ping completed successfully."
+      - name: Close incident after recovery
+        if: always() && steps.health.outputs.status == 'ok'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          open_issues="$(gh issue list --state open --label ops-alert --limit 10 --json number --jq '.[].number')"
+          while IFS= read -r issue_number; do
+            [[ -z "$issue_number" ]] && continue
+            gh issue comment "$issue_number" --body "A scheduled health check is healthy again (HTTP 200 and database ping OK). [Recovery workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Closing this incident."
+            gh issue close "$issue_number" --reason completed
+          done <<< "$open_issues"
+      - name: Mark this monitor run failed when the health check failed
+        if: always() && steps.health.outputs.status != 'ok'
+        run: exit 1

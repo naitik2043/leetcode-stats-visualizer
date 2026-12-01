@@ -4,7 +4,7 @@ const {
   json,
   getSessionUser,
   enforceSameOrigin,
-  rateLimit,
+  rateLimitShared,
   methodNotAllowed
 } = require("../../server/auth");
 const { getPasteAppOrigin } = require("../../server/pasteAppConfig");
@@ -13,7 +13,7 @@ const IntegrationTicket = require("../../server/models/IntegrationTicket");
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return methodNotAllowed(req, res, "POST");
   if (!enforceSameOrigin(req, res)) return;
-  if (!rateLimit(req, res, "paste-vault-launch", 10, 15 * 60 * 1000)) return;
+  if (!await rateLimitShared(req, res, "paste-vault-launch", 10, 15 * 60 * 1000)) return;
 
   const appOrigin = getPasteAppOrigin(process.env.PASTE_APP_URL);
   if (!appOrigin) {

@@ -6,6 +6,7 @@ const {
 } = require("../../server/leetcode");
 const { cacheMetadata } = require("../../server/cache-policy");
 const { rateLimitShared } = require("../../server/auth");
+const { readSharedProfileCache, writeSharedProfileCache } = require("../../server/profile-cache");
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const STALE_TTL_MS = 60 * 60 * 1000;
@@ -46,6 +47,17 @@ function writeCache(key, data, now = Date.now()) {
     freshUntil: now + CACHE_TTL_MS,
     staleUntil: now + STALE_TTL_MS
   });
+}
+
+async function hydrateSharedCache(key) {
+  const shared = await readSharedProfileCache("leetcode", key);
+  if (!shared) return null;
+
+  const now = Date.now();
+  if (shared.cachedAtMs > now + 60000 || now - shared.cachedAtMs >= STALE_TTL_MS) return null;
+  const fetchedAtMs = Math.min(shared.cachedAtMs, now);
+  writeCache(key, shared.value, fetchedAtMs);
+  return readCache(key, now);
 }
 
 function responseProfile(data, metadata, state) {
@@ -125,10 +137,21 @@ module.exports = async function handler(req, res) {
   }
 
   const cacheKey = username.toLowerCase();
-  const cached = readCache(cacheKey);
+  let cached = readCache(cacheKey);
   if (cached && cached.fresh) {
     res.setHeader("X-LeetMetric-Data-State", "fresh");
     return res.status(200).json(responseProfile(cached.data, cached.metadata, "fresh"));
+  }
+
+  let sharedFallback = null;
+  if (!cached || !cached.fresh) {
+    const shared = await hydrateSharedCache(cacheKey);
+    if (shared && (!cached || shared.fetchedAtMs > cached.fetchedAtMs)) cached = shared;
+    if (shared) sharedFallback = shared;
+    if (cached && cached.fresh) {
+      res.setHeader("X-LeetMetric-Data-State", "fresh");
+      return res.status(200).json(responseProfile(cached.data, cached.metadata, "fresh"));
+    }
   }
 
   try {
@@ -139,12 +162,14 @@ module.exports = async function handler(req, res) {
     }
     const data = await request;
     if (!data) return res.status(404).json({ error: "Public LeetCode profile not found." });
-    writeCache(cacheKey, data);
+    const fetchedAtMs = Date.now();
+    writeCache(cacheKey, data, fetchedAtMs);
+    await writeSharedProfileCache("leetcode", cacheKey, data, STALE_TTL_MS / 1000, { cachedAtMs: fetchedAtMs });
     const fresh = readCache(cacheKey);
     res.setHeader("X-LeetMetric-Data-State", "fresh");
     return res.status(200).json(responseProfile(data, fresh.metadata, "fresh"));
   } catch (error) {
-    const fallback = readCache(cacheKey);
+    const fallback = readCache(cacheKey) || sharedFallback;
     const isTransient = error.name === "TimeoutError" || error.name === "AbortError" || error instanceof TypeError ||
       error.code === "LEETCODE_UPSTREAM_STATUS" || error.code === "LEETCODE_UPSTREAM_PAYLOAD";
     if (fallback && isTransient) {

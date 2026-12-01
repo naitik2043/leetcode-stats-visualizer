@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><script src="/assets/js/theme-init.js"></script>
+<meta name="theme-color" content="#090d18"><meta name="description" content="Practice a structured DSA mock interview with a timer, original prompts, self-review rubric and private local history.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Mock Interview Practice | LeetMetric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/mock-interview.css"></head><body>
+<div id="site-header"></div><main class="page-main interview-main">
+<section class="page-hero"><div class="page-kicker">DELIBERATE PRACTICE</div><h1 class="page-title">Think out loud.<br><span style="color:var(--page-accent)">Review the reasoning.</span></h1>
+<p class="page-lead">Run a timed DSA practice session, explain your approach and score your own interview habits. Prompts are original practice exercises; feedback is a transparent rubric, not an AI judge or a correctness proof.</p></section>
+<section class="interview-layout"><article class="interview-panel prompt-panel"><div class="interview-toolbar"><span class="page-kicker">TODAY'S PROMPT</span><button id="next-prompt" class="subtle-button" type="button">Choose another</button></div>
+<div class="prompt-meta"><span id="prompt-topic">Arrays · Hash map</span><span id="prompt-difficulty" class="prompt-badge">Medium</span></div><h2 id="prompt-title">Pair With a Target</h2>
+<p id="prompt-description" class="prompt-description">Given an integer array and a target value, return the indices of two distinct elements whose values sum to the target. Assume exactly one valid pair exists.</p>
+<div class="prompt-constraints"><strong>Clarify before coding</strong><ul id="prompt-constraints"><li>Can the input contain negative values?</li><li>May the same index be used twice? No.</li><li>What should happen when no pair exists?</li></ul></div>
+<div class="prompt-footer"><span id="prompt-index">Prompt 1 of 6</span><a href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer">Open practice set ↗</a></div></article>
+<aside class="interview-panel timer-panel"><span class="page-kicker">SESSION CLOCK</span><strong id="timer-display" class="timer-display" aria-live="off">30:00</strong>
+<label class="timer-select-label" for="duration-select">Session length</label><select id="duration-select"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option></select>
+<div class="timer-actions"><button id="timer-start" class="primary-action" type="button">Start session</button><button id="timer-reset" class="subtle-button" type="button">Reset</button></div>
+<p id="timer-status" class="timer-status" role="status">Start the clock when you're ready to explain your solution.</p></aside></section>
+<section class="interview-panel work-panel"><div class="section-title"><div><span class="page-kicker">CANDIDATE NOTES</span><h2>Structure your explanation</h2></div><span class="local-tag">Saved in this browser</span></div>
+<div class="answer-grid">
+<div class="answer-field"><label for="approach-input">1. Clarifying questions and approach</label><textarea id="approach-input" rows="5" placeholder="Explain the brute-force idea, then improve it. State the invariant and data structures."></textarea></div>
+<div class="answer-field"><label for="correctness-input">2. Correctness argument</label><textarea id="correctness-input" rows="5" placeholder="Why does the algorithm return a valid answer? Why can it not miss the solution?"></textarea></div>
+<div class="answer-field"><label for="complexity-input">3. Time and space complexity</label><textarea id="complexity-input" rows="4" placeholder="State time and auxiliary space complexity, with a brief justification."></textarea></div>
+<div class="answer-field"><label for="edge-input">4. Edge cases and test plan</label><textarea id="edge-input" rows="4" placeholder="Empty/small input, duplicates, negative values, boundaries and a representative trace."></textarea></div></div></section>
+<section class="interview-panel rubric-panel"><div class="section-title"><div><span class="page-kicker">SELF-REVIEW</span><h2>Interview rubric</h2><p>Rate what you demonstrated, not what you intended to do.</p></div><span id="rubric-score" class="rubric-score">3.0 / 5</span></div>
+<div class="rubric-grid">
+<label class="rubric-item" for="rating-clarity"><span>Problem framing</span><input id="rating-clarity" data-rating="clarity" type="range" min="1" max="5" value="3"><output for="rating-clarity">3 / 5</output></label>
+<label class="rubric-item" for="rating-approach"><span>Algorithmic approach</span><input id="rating-approach" data-rating="approach" type="range" min="1" max="5" value="3"><output for="rating-approach">3 / 5</output></label>
+<label class="rubric-item" for="rating-correctness"><span>Correctness reasoning</span><input id="rating-correctness" data-rating="correctness" type="range" min="1" max="5" value="3"><output for="rating-correctness">3 / 5</output></label>
+<label class="rubric-item" for="rating-complexity"><span>Complexity analysis</span><input id="rating-complexity" data-rating="complexity" type="range" min="1" max="5" value="3"><output for="rating-complexity">3 / 5</output></label>
+<label class="rubric-item" for="rating-communication"><span>Communication and pacing</span><input id="rating-communication" data-rating="communication" type="range" min="1" max="5" value="3"><output for="rating-communication">3 / 5</output></label></div>
+<div id="review-feedback" class="review-feedback" role="status">Keep your explanation structured: clarify constraints, explain the invariant, prove correctness, then analyze complexity.</div>
+<div class="interview-actions"><button id="save-session" class="primary-action" type="button">Save practice review</button><button id="export-history" class="subtle-button" type="button">Export history (JSON)</button><button id="clear-history" class="subtle-button danger-button" type="button">Clear local history</button></div>
+<p id="save-status" class="timer-status" role="status">Your practice notes stay in local browser storage until you export or clear them.</p></section>
+<section class="interview-panel history-panel"><div class="section-title"><div><span class="page-kicker">YOUR PRACTICE</span><h2>Recent mock sessions</h2></div><span id="history-count" class="local-tag">0 saved</span></div>
+<div id="session-history" class="session-history"><p class="history-empty">No sessions saved yet. Complete a self-review to create your first entry.</p></div></section>
+</main><div id="site-footer"></div><script src="/assets/js/site.js" defer></script><script src="/assets/js/mock-interview.js" defer></script></body></html>

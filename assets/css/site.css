@@ -119,19 +119,19 @@ body{font-family:var(--page-font)}
   --text: #182319;
   --muted: #647262;
   --line: rgba(43, 61, 37, .14);
-  --lime: #668d2e;
+  --lime: #41651d;
   --page-bg: #f5f7f2;
   --page-panel: #ffffff;
   --page-line: rgba(43, 61, 37, .14);
   --page-text: #182319;
-  --page-muted: #647262;
-  --page-accent: #668d2e;
+  --page-muted: #53614f;
+  --page-accent: #41651d;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --surface-inset: #eff3e9;
   --surface-input: #ffffff;
   --copy-muted: #586657;
-  --copy-soft: #687665;
+  --copy-soft: #53614f;
   --copy-strong: #253326;
   --control-border: #d5dfce;
   --field-text: #1d2a1e;
@@ -290,3 +290,7 @@ body { background: var(--bg); color: var(--text); transition: background-color .
 /* Public profile freshness states are shared by lookup, comparison and analysis pages. */
 .status-message.warning,.intel-status.warning,.roadmap-status.warning,.readiness-status.warning,.report-status.warning,.developer-status.warning{color:#b78235;border-color:color-mix(in srgb,#b78235 35%,var(--page-line))}
 @media(prefers-reduced-motion:reduce){.status-message,.intel-status,.roadmap-status,.readiness-status,.report-status,.developer-status{transition:none!important}}
+
+/* Preserve the decorative accents in the light palette while meeting AA contrast. */
+:root[data-theme="light"] .hero-proof { color: var(--copy-soft); }
+:root[data-theme="light"] .mini-bars em { color: var(--copy-soft); }

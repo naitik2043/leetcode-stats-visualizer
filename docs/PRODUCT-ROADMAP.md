@@ -49,6 +49,10 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Conservative next-milestone pace estimate, shown only with at least 7 days of positive net change in saved snapshots.
 - [x] Light/dark theme, responsive layouts, public feature index and product documentation.
 - [x] GitHub Actions syntax, unit-test, static page-contract and Playwright browser smoke-test workflow.
+- [x] MongoDB replica-set integration CI for account deletion transactions, owner isolation, concurrent daily snapshot upserts and roadmap optimistic concurrency.
+- [x] Account export alternatives: formula-safe workspace CSV and cursor-paginated Code Vault JSON chunks with a 2 MB page ceiling.
+- [x] Authenticated dashboard E2E for account JSON, CSV and Code Vault chunk downloads, plus roadmap cloud-sync conflict E2E.
+- [x] Automated axe-core WCAG 2.1 A/AA scans and mobile/tablet/desktop horizontal-overflow checks on core public pages.
 
 ## Known limitations
 
@@ -61,7 +65,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - The Code Review Lab is static pattern matching. It is not an AST-based compiler, AI reviewer, execution sandbox, complexity proof or correctness verifier.
 - Interview preparation self-ratings are user-entered and stored in the current browser.
 - Progress exports include private snapshots only when the signed-in account has saved the selected username.
-- When Upstash is configured, rate-limit counters are shared atomically across serverless instances. If it is absent or unavailable, the fallback is bounded but process-local; it is not a global limit.
+- MongoDB now provides atomic rate-limit counters and TTL-backed shared profile-cache records across serverless instances when the configured database is reachable. Optional Upstash Redis can accelerate the same paths; if Redis is absent or unavailable, the handlers use MongoDB, then bounded process-local fallbacks only when shared storage is unavailable. Cache keys are SHA-256 digests, payloads are capped at 512 KB and records expire automatically.
 - The frontend remains static HTML/CSS/Vanilla JavaScript with Vercel Node.js functions. React/Vite and an Express service are not part of the current implementation.
 - Codeforces API calls are subject to the platform’s documented request-frequency limit; the serverless adapter adds per-instance pacing and caching, but cannot guarantee a global request schedule across separate serverless instances. GitHub public REST requests are subject to unauthenticated rate limits.
 - GitHub language and star totals use a bounded recent repository sample (up to 100 owner repositories), not all repositories.
@@ -75,27 +79,30 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Persist generated roadmaps and completion data to authenticated accounts, with owner-scoped CRUD and version increments.
 - [x] Add optional user-recorded attempts-before-acceptance and time-spent fields to private revision entries, with owner-scoped validation and privacy controls.
 - [x] Add a private account JSON export for the main workspace data and post-deletion record-count verification.
-- [ ] Add chunked/bulk exports for very large Code Vault libraries and a portable CSV workspace export.
+- [x] Add chunked exports for large Code Vault libraries and a portable CSV workspace export; each Code Vault page is owner-scoped and capped at 2 MB.
 - [x] Add Playwright Chromium smoke tests for global navigation/theme, browser-only code analysis and roadmap generation/local fallback.
-- [ ] Expand browser coverage to authenticated dashboard flows, account export and roadmap cloud-sync conflict handling.
-- [ ] Add automated WCAG accessibility scans and visual regression coverage.
+- [x] Expand browser coverage to authenticated dashboard export flows and roadmap cloud-sync conflict handling using mocked API responses; live production account mutation remains outside this browser suite.
+- [x] Add automated WCAG 2.1 A/AA accessibility scans and responsive viewport-overflow checks for 360px, 390px, 768px, 1024px and 1440px.
+- [x] Capture deterministic desktop and mobile screenshots of six core product routes as GitHub Actions review artifacts (14-day retention).
+- [ ] Add screenshot pixel-diff regression with manually reviewed and approved per-browser baselines.
 - [x] Add a no-store database health endpoint and structured, allowlisted operational events that exclude account data and secrets.
-- [x] Add an hourly, opt-in GitHub Actions health monitor with optional webhook alerts.
-- [ ] Add broader operational dashboards, historical latency/error metrics and alert acknowledgement workflows.
-- [x] Add optional Upstash Redis-backed distributed rate limiting for state-changing APIs, with an in-memory fallback when unconfigured or unavailable.
-- [ ] Add shared Redis profile-cache storage before scaling, with cache invalidation and explicit TTL controls.
+- [x] Add an hourly GitHub Actions health monitor for the canonical production health endpoint, with an optional endpoint override and webhook alert secret. It becomes active from the default branch after the release is merged.
+- [x] Add a public Operations dashboard with live database health, hourly historical latency/status, 24-hour success summaries and open incident visibility.
+- [x] Persist sanitized health records in a separate non-deploying Git branch; create/update GitHub issue incidents, accept maintainer `/ack` comments, and close incidents automatically after a successful recovery check.
+- [x] Add atomic MongoDB-backed distributed rate limiting and expiring shared profile-cache storage, avoiding a required third-party Redis service.
+- [x] Add optional Upstash Redis acceleration for rate limiting and shared profile caching, with MongoDB as the shared fallback and bounded in-memory limiting as the final fail-open path.
 
 ### P2 — AI-assisted learning and interview preparation
-- [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes.
-- [ ] Add AI explanations with citations to the exact metrics used and a clear AI-generated label.
-- [ ] Add verified problem test execution in an isolated sandbox; never run untrusted code in the main API process.
-- [ ] Add mock interview workflows and structured feedback rubrics.
+- [ ] Add optional server-side AI study coach grounded only in verified user analytics and revision notes; requires an AI provider and server-side credential.
+- [ ] Add AI explanations with citations to the exact metrics used and a clear AI-generated label; requires an AI provider and server-side credential.
+- [ ] Add verified problem test execution in an isolated sandbox; requires separately provisioned sandbox infrastructure and must never run untrusted code in the main API process.
+- [x] Add timed browser-local mock interview practice with original prompts, structured answer notes, a deterministic self-review rubric, recent-session history and JSON export. This does not claim AI evaluation.
 - [ ] Add company-specific preparation only with a maintained, licensed or otherwise reliable question data source.
 
 ### P3 — Developer ecosystem
 - [ ] Extend the existing Codeforces/GitHub public profile overview with deeper historical and repository analytics where platform limits permit.
 - [ ] Add CodeChef, AtCoder and GeeksforGeeks integrations where stable public APIs or permitted data sources exist.
-- [ ] Add profile ownership verification and explicit connection/disconnection controls.
+- [ ] Add profile ownership verification and explicit connection/disconnection controls; requires provider-specific proof or OAuth credentials.
 - [ ] Build a unified developer profile with source attribution and duplicate-problem handling.
 - [ ] Add public challenges, leaderboards and social features only with moderation, reporting and privacy controls.
 
