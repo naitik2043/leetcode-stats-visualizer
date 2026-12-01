@@ -32,3 +32,15 @@ test("maps invalid handles, missing users and upstream rate limits", () => {
   assert.throws(() => normalizeContestHistory({ status: "FAILED", comment: "User not found" }, "missing"), (error) => error.status === 404);
   assert.throws(() => normalizeContestHistory({ status: "FAILED", comment: "Call limit exceeded" }, "limited"), (error) => error.status === 429);
 });
+
+test("does not coerce missing rating values into a fake zero rating", () => {
+  const result = normalizeContestHistory({
+    status: "OK",
+    result: [{ contestName: "Incomplete row", ratingUpdateTimeSeconds: 1700000000, rank: 10, oldRating: null, newRating: null }]
+  }, "partial_handle");
+  assert.equal(result.history[0].oldRating, null);
+  assert.equal(result.history[0].newRating, null);
+  assert.equal(result.history[0].change, null);
+  assert.equal(result.summary.currentRating, null);
+  assert.equal(result.summary.totalRatingChange, null);
+});
