@@ -24,11 +24,12 @@ const revisionItemSchema = new mongoose.Schema({
   reviewEaseFactor: { type: Number, min: 1.3, max: 4, default: 2.5 },
   lastReviewQuality: { type: Number, min: 0, max: 5, default: null },
   lastReviewedAt: { type: Date, default: null },
-  nextReviewAt: { type: Date, default: Date.now, index: true }
+  nextReviewAt: { type: Date, default: Date.now }
 }, { timestamps: true, versionKey: false });
 
 revisionItemSchema.index({ userId: 1, usernameKey: 1, status: 1, updatedAt: -1 });
 revisionItemSchema.index({ userId: 1, usernameKey: 1, status: 1, nextReviewAt: 1 });
+revisionItemSchema.index({ userId: 1, usernameKey: 1, nextReviewAt: 1, updatedAt: -1 });
 
 module.exports = mongoose.models.RevisionItem ||
   mongoose.model("RevisionItem", revisionItemSchema);
