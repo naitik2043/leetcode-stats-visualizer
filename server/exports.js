@@ -115,7 +115,10 @@ function buildWorkspaceCsv(data = {}) {
       "revision", item.id, item.username, "", item.title, "", "", "", item.status,
       item.difficulty, item.topic, item.attemptsBeforeAccepted, item.timeSpentMinutes,
       item.notes, item.problemUrl, "", item.createdAt, item.updatedAt,
-      { mistakeType: item.mistakeType, reviewedAt: item.reviewedAt }
+      { mistakeType: item.mistakeType, reviewedAt: item.reviewedAt,
+        timeSpentSeconds: item.timeSpentSeconds, reviewRepetitions: item.reviewRepetitions,
+        reviewIntervalDays: item.reviewIntervalDays, reviewEaseFactor: item.reviewEaseFactor,
+        lastReviewQuality: item.lastReviewQuality, lastReviewedAt: item.lastReviewedAt, nextReviewAt: item.nextReviewAt }
     ]));
   }
   for (const item of data.roadmaps || []) {
