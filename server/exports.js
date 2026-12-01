@@ -121,6 +121,23 @@ function buildWorkspaceCsv(data = {}) {
         lastReviewQuality: item.lastReviewQuality, lastReviewedAt: item.lastReviewedAt, nextReviewAt: item.nextReviewAt }
     ]));
   }
+  for (const item of data.companyPacks || []) {
+    rows.push(csvRow([
+      "companyPack", item.id, "", "", item.title, item.role, (item.items || []).length,
+      "", "", "", "", "", "", item.description, "", "", item.createdAt, item.updatedAt,
+      { company: item.company, items: item.items || [], version: item.version }
+    ]));
+  }
+  if (data.developerProfile) {
+    const profile = data.developerProfile;
+    rows.push(csvRow([
+      "developerProfile", profile.id, profile.leetcodeUsername, "", profile.displayName,
+      "", profile.totalSolved, "", profile.isPublic ? "public" : "private", "", "", "", "",
+      profile.bio, "", "", profile.updatedAt, profile.updatedAt,
+      { githubUsername: profile.githubUsername, githubVerifiedAt: profile.githubVerifiedAt,
+        contestRating: profile.contestRating, sourceUpdatedAt: profile.sourceUpdatedAt }
+    ]));
+  }
   for (const item of data.roadmaps || []) {
     rows.push(csvRow([
       "roadmap", item.id, item.username, "", item.title, "horizonDays", item.horizonDays,
