@@ -11,6 +11,8 @@ const RevisionItem = require("../../server/models/RevisionItem");
 const CodePaste = require("../../server/models/CodePaste");
 const IntegrationTicket = require("../../server/models/IntegrationTicket");
 const Roadmap = require("../../server/models/Roadmap");
+const CompanyPack = require("../../server/models/CompanyPack");
+const DeveloperProfile = require("../../server/models/DeveloperProfile");
 const { deleteOwnedAccountData } = require("../../server/account-data");
 const { upsertDailySnapshot } = require("../../server/snapshots");
 const { consumePasswordResetToken } = require("../../server/password-reset");
@@ -52,7 +54,7 @@ test("MongoDB replica-set account deletion, owner isolation and optimistic concu
 
   await Promise.all([
     User.init(), ProfileSnapshot.init(), Goal.init(), RevisionItem.init(),
-    CodePaste.init(), IntegrationTicket.init(), Roadmap.init()
+    CodePaste.init(), IntegrationTicket.init(), Roadmap.init(), CompanyPack.init(), DeveloperProfile.init()
   ]);
 
   const owner = await User.create({
@@ -162,6 +164,22 @@ test("MongoDB replica-set account deletion, owner isolation and optimistic concu
       plan: { weeks: [{ week: 1, focus: "Arrays" }] },
       progress: { "1": false },
       version: 1
+    }),
+    CompanyPack.create({
+      userId: owner._id,
+      company: "Integration Corp",
+      role: "SDE",
+      title: "Integration prep pack",
+      items: [{ title: "Two Sum", difficulty: "Easy", status: "todo" }]
+    }),
+    DeveloperProfile.create({
+      userId: owner._id,
+      githubUsername: "integration-owner-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12),
+      githubVerifiedAt: new Date(),
+      isPublic: true,
+      displayName: "Integration Owner",
+      leetcodeUsername: "owner_handle",
+      totalSolved: 10
     })
   ]);
 
@@ -185,6 +203,8 @@ test("MongoDB replica-set account deletion, owner isolation and optimistic concu
   assert.equal(verification.codeVaultItems, 0);
   assert.equal(verification.integrationTickets, 0);
   assert.equal(verification.roadmaps, 0);
+  assert.equal(verification.companyPacks, 0);
+  assert.equal(verification.developerProfiles, 0);
   assert.equal(verification.account, 0);
   assert.equal(await CodePaste.countDocuments({ _id: otherSnippet._id, userId: otherUser._id }), 1);
 
