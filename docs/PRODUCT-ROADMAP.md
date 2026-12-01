@@ -86,7 +86,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Capture deterministic desktop and mobile screenshots of six core product routes as GitHub Actions review artifacts (14-day retention).
 - [ ] Add screenshot pixel-diff regression with manually reviewed and approved per-browser baselines.
 - [x] Add a no-store database health endpoint and structured, allowlisted operational events that exclude account data and secrets.
-- [x] Add an hourly, opt-in GitHub Actions health monitor with optional webhook alerts.
+- [x] Add an hourly GitHub Actions health monitor for the canonical production health endpoint, with an optional endpoint override and webhook alert secret. It becomes active from the default branch after the release is merged.
 - [x] Add a public Operations dashboard with live database health, hourly historical latency/status, 24-hour success summaries and open incident visibility.
 - [x] Persist sanitized health records in a separate non-deploying Git branch; create/update GitHub issue incidents, accept maintainer `/ack` comments, and close incidents automatically after a successful recovery check.
 - [x] Add atomic MongoDB-backed distributed rate limiting and expiring shared profile-cache storage, avoiding a required third-party Redis service.
