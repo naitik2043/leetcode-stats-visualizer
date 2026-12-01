@@ -1,11 +1,10 @@
-const crypto = require("crypto");
+const { createVerificationChallenge, verifyChallenge } = require("../server/github-verification");
 const connectToDatabase = require("../server/db");
 const DeveloperProfile = require("../server/models/DeveloperProfile");
 const ProfileSnapshot = require("../server/models/ProfileSnapshot");
 const { json, enforceSameOrigin, rateLimitShared, getSessionUser } = require("../server/auth");
 
 const HANDLE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
-const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
 function publicPayload(profile) {
   return {
     displayName: profile.displayName || profile.githubUsername,
@@ -77,16 +76,16 @@ module.exports = async function communityHandler(req, res) {
     if (action === "start-verification") {
       const githubUsername = String(req.body && req.body.githubUsername || "").trim();
       if (!HANDLE.test(githubUsername)) return json(res, 400, { error: "Enter a valid GitHub username." });
-      const token = "leetmetric-verify:" + crypto.randomBytes(18).toString("hex");
+      const challenge = createVerificationChallenge();
       profile.githubUsername = githubUsername.toLowerCase();
       profile.githubVerifiedAt = null;
-      profile.verificationTokenHash = hash(token);
-      profile.verificationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      profile.verificationTokenHash = challenge.tokenHash;
+      profile.verificationExpiresAt = challenge.expiresAt;
       profile.isPublic = false;
       await profile.save();
       return json(res, 200, {
         message: "Add this temporary challenge to your GitHub profile bio, then verify it here. The challenge expires in 15 minutes.",
-        verificationToken: token,
+        verificationToken: challenge.token,
         expiresAt: profile.verificationExpiresAt
       });
     }
@@ -99,10 +98,7 @@ module.exports = async function communityHandler(req, res) {
       try { bio = await getGithubBio(profile.githubUsername); }
       catch (error) { return json(res, error.status || 502, { error: error.message }); }
       const token = String(req.body && req.body.verificationToken || "");
-      const suppliedHash = hash(token);
-      const expected = Buffer.from(profile.verificationTokenHash, "hex");
-      const supplied = Buffer.from(suppliedHash, "hex");
-      if (!token || expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied) || !bio.includes(token)) {
+      if (!verifyChallenge({ token, tokenHash: profile.verificationTokenHash, expiresAt: profile.verificationExpiresAt, profileBio: bio })) {
         return json(res, 400, { error: "The challenge was not found in that GitHub profile's public bio. Keep the exact token in the bio and try again." });
       }
       profile.githubVerifiedAt = new Date();
