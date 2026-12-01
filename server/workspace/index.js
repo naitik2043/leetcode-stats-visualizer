@@ -570,6 +570,7 @@ function revisionPayload(item) {
     mistakeType: item.mistakeType,
     attemptsBeforeAccepted: item.attemptsBeforeAccepted ?? null,
     timeSpentMinutes: item.timeSpentMinutes ?? null,
+    timeSpentSeconds: Number(item.timeSpentSeconds) || 0,
     notes: item.notes || "",
     status: item.status,
     reviewedAt: item.reviewedAt || null,
