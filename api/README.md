@@ -61,7 +61,7 @@ Account deletion uses a MongoDB multi-document transaction. The configured Mongo
 | GET | `/api/health` | No-store health check that verifies the MongoDB connection with a database ping. Returns a generic `ok` or `degraded` result and does not disclose connection strings or database details. |
 | POST | `/api/integrations/paste` | Create a short-lived, single-use Paste Vault launch ticket for the signed-in user. Requires Paste Vault to be configured separately. |
 
-The optional GitHub Actions uptime monitor checks the deployed `/api/health` URL. Configure the repository Actions secret `LEETMETRIC_HEALTHCHECK_URL` after the endpoint is deployed. To receive failure notifications, also configure `OPS_ALERT_WEBHOOK_URL`. These secrets are not Vercel deployment credentials and the monitor does not deploy the application.
+The hourly GitHub Actions uptime monitor defaults to `https://leetmetric-sooty.vercel.app/api/health`; optionally override it with the repository Actions secret `LEETMETRIC_HEALTHCHECK_URL`. Each probe records privacy-safe status and response latency to the `ops-metrics` branch, which powers `/operations.html`. Failed checks create or update a GitHub issue labelled `ops-alert`; a repository owner, member or collaborator can comment exactly `/ack` to acknowledge it, and a successful check automatically comments on and closes the incident. `OPS_ALERT_WEBHOOK_URL` remains optional. This workflow does not deploy the application.
 
 ## Configuration
 
