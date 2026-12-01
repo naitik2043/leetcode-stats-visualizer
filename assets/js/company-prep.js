@@ -9,10 +9,10 @@ function renderDraft(){draftHost.replaceChildren();if(!draft.length){draftHost.a
 function renderLibrary(){library.replaceChildren();if(!packs.length){library.append(el("p","workspace-empty-state","No packs saved yet. Create your first private pack."));return;}packs.forEach(pack=>{const card=el("section","saved-pack");const head=el("div","saved-pack-head");const title=el("div","");title.append(el("h3","",pack.title),el("p","",pack.company+" · "+pack.role));head.append(title);const actions=el("div","saved-pack-actions");
 const addProblem=el("button","text-button","Add problem");addProblem.type="button";addProblem.disabled=pack.items.length>=100;
 const addPanel=el("form","inline-pack-problem");addPanel.hidden=true;
-const addTitle=el("input","");addTitle.type="text";addTitle.maxLength=120;addTitle.placeholder="Problem title";addTitle.required=true;
-const addTopic=el("input","");addTopic.type="text";addTopic.maxLength=60;addTopic.placeholder="Topic";
-const addDifficulty=document.createElement("select");[["Easy","Easy"],["Medium","Medium"],["Hard","Hard"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;addDifficulty.append(o);});addDifficulty.value="Medium";
-const addUrl=el("input","");addUrl.type="url";addUrl.maxLength=250;addUrl.placeholder="https://leetcode.com/problems/problem-slug/";
+const addTitle=el("input","");addTitle.type="text";addTitle.maxLength=120;addTitle.placeholder="Problem title";addTitle.required=true;addTitle.setAttribute("aria-label","New problem title");
+const addTopic=el("input","");addTopic.type="text";addTopic.maxLength=60;addTopic.placeholder="Topic";addTopic.setAttribute("aria-label","New problem topic");
+const addDifficulty=document.createElement("select");[["Easy","Easy"],["Medium","Medium"],["Hard","Hard"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;addDifficulty.append(o);});addDifficulty.value="Medium";addDifficulty.setAttribute("aria-label","New problem difficulty");
+const addUrl=el("input","");addUrl.type="url";addUrl.maxLength=250;addUrl.placeholder="https://leetcode.com/problems/problem-slug/";addUrl.setAttribute("aria-label","New problem LeetCode URL");
 const addSave=el("button","secondary-button","Save problem");addSave.type="submit";
 addPanel.append(addTitle,addTopic,addDifficulty,addUrl,addSave);
 addProblem.addEventListener("click",()=>{addPanel.hidden=false;addProblem.hidden=true;addTitle.focus();});
