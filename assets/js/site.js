@@ -53,7 +53,7 @@
           <button class="site-menu-toggle" type="button" aria-controls="site-navigation-panel" aria-label="Open site navigation" aria-expanded="false" title="Explore all features">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
           </button>
-          <a class="brand" href="/" aria-label="LeetMetric home"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
+          <a class="brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
         </div>
         <div class="header-right">
           <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">${sunIcon}</button>
