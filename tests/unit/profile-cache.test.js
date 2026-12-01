@@ -122,23 +122,21 @@ test("rejects insecure Redis URLs and invalid TTLs without a network call", asyn
 });
 
 
-test("keeps profile lookups available when the MongoDB shared-cache fallback is unavailable", async () => {
-  const originalRead = require("../../server/shared-storage").readProfileCacheRecord;
-  const originalWrite = require("../../server/shared-storage").writeProfileCacheRecord;
-  const sharedStorage = require("../../server/shared-storage");
-  const profileCache = require("../../server/profile-cache");
 
-  sharedStorage.readProfileCacheRecord = async () => { throw new Error("MongoDB unavailable"); };
-  sharedStorage.writeProfileCacheRecord = async () => { throw new Error("MongoDB unavailable"); };
-  try {
-    assert.equal(await profileCache.readSharedProfileCache("leetcode", "fallback-user", {
-      url: "", token: ""
-    }), null);
-    assert.equal(await profileCache.writeSharedProfileCache(
-      "leetcode", "fallback-user", { totalSolved: 7 }, 300, { url: "", token: "" }
-    ), false);
-  } finally {
-    sharedStorage.readProfileCacheRecord = originalRead;
-    sharedStorage.writeProfileCacheRecord = originalWrite;
-  }
+test("keeps profile lookups available when the MongoDB shared-cache fallback is unavailable", async () => {
+  const readOptions = {
+    url: "",
+    token: "",
+    readMongoCacheRecord: async () => { throw new Error("MongoDB unavailable"); }
+  };
+  const writeOptions = {
+    url: "",
+    token: "",
+    writeMongoCacheRecord: async () => { throw new Error("MongoDB unavailable"); }
+  };
+
+  assert.equal(await readSharedProfileCache("leetcode", "fallback-user", readOptions), null);
+  assert.equal(await writeSharedProfileCache(
+    "leetcode", "fallback-user", { totalSolved: 7 }, 300, writeOptions
+  ), false);
 });
