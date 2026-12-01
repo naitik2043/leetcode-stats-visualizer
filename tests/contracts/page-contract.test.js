@@ -82,3 +82,35 @@ test("dashboard revision workflow exposes spaced-repetition filters and practice
   assert.match(revisions, /timeSpentSeconds/);
   assert.match(revisions, /Start timer/);
 });
+
+test("new product pages, API rewrites and browser extension files are present", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const rewrites = new Map(vercel.rewrites.map((item) => [item.source, item.destination]));
+  for (const [route, destination] of [
+    ["/coach.html", "/pages/coach.html"],
+    ["/company-prep.html", "/pages/company-prep.html"],
+    ["/contest-intelligence.html", "/pages/contest-intelligence.html"],
+    ["/community.html", "/pages/community.html"]
+  ]) {
+    assert.equal(rewrites.get(route), destination);
+    assert.equal(fs.existsSync(path.join(root, destination)), true);
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "extension/manifest.json"), "utf8"));
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(manifest.permissions.includes("activeTab"));
+  assert.ok(manifest.permissions.includes("scripting"));
+  assert.ok(!manifest.permissions.includes("cookies"));
+  assert.ok(!manifest.permissions.includes("webRequest"));
+  assert.equal(fs.existsSync(path.join(root, "extension/popup.js")), true);
+  assert.equal(fs.existsSync(path.join(root, "extension/content.js")), true);
+
+  const communityApi = fs.readFileSync(path.join(root, "api/community.js"), "utf8");
+  assert.match(communityApi, /githubVerifiedAt/);
+  assert.match(communityApi, /isPublic/);
+  assert.match(communityApi, /ProfileSnapshot/);
+  const coachApi = fs.readFileSync(path.join(root, "api/coach.js"), "utf8");
+  assert.match(coachApi, /AI_API_KEY/);
+  assert.match(coachApi, /rateLimitShared/);
+  assert.doesNotMatch(coachApi, /res\.status\(200\)\.json\(\{[^}]*apiKey/i);
+});
