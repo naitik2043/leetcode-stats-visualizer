@@ -70,3 +70,15 @@ test("all labels with a for attribute target a control on the same page", () => 
     }
   }
 });
+
+test("dashboard revision workflow exposes spaced-repetition filters and practice timer", () => {
+  const source = fs.readFileSync(path.join(pagesRoot, "dashboard.html"), "utf8");
+  assert.match(source, /data-revision-filter="due"/);
+  assert.match(source, /data-revision-filter="upcoming"/);
+  assert.match(source, /data-revision-filter="mastered"/);
+  assert.match(source, /SM-2 spaced-repetition schedule/);
+  const revisions = fs.readFileSync(path.join(root, "assets/js/dashboard-revisions.js"), "utf8");
+  assert.match(revisions, /reviewQuality: quality/);
+  assert.match(revisions, /timeSpentSeconds/);
+  assert.match(revisions, /Start timer/);
+});
