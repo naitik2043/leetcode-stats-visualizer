@@ -51,9 +51,7 @@
       <header class="site-header">
         <a class="brand" href="/"><span class="brand-mark">L<span>.</span></span><span>leet<span class="brand-light">metric</span></span></a>
         <nav class="desktop-nav" id="primary-navigation" aria-label="Main navigation">
-          <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>Features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Intelligence</a><a href="/roadmap.html" ${active("/roadmap.html")}>Roadmap</a><a href="/code-lab.html" ${active("/code-lab.html")}>Code Lab</a><a href="/readiness.html" ${active("/readiness.html")}>Readiness</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Mock Interview</a><a href="/operations.html" ${active("/operations.html")}>Operations</a><a href="/developer-profile.html" ${active("/developer-profile.html")}>Developer Profile</a><a href="/compare.html" ${active("/compare.html")}>Compare</a>
-          <a href="/about.html" ${active("/about.html")}>About</a><a href="/faq.html" ${active("/faq.html")}>FAQ</a>
-          <a href="/contact.html" ${active("/contact.html")}>Contact</a>
+          <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>Features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Intelligence</a><a href="/roadmap.html" ${active("/roadmap.html")}>Roadmap</a><a href="/compare.html" ${active("/compare.html")}>Compare</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Practice</a>
         </nav>
         <div class="header-right"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">${sunIcon}</button><div class="header-actions" id="header-actions"><a class="header-login" href="/login.html">Log in</a><a class="header-signup" href="/signup.html">Create account</a></div></div>
         <button class="mobile-menu-button" type="button" aria-controls="primary-navigation" aria-label="Open navigation" aria-expanded="false">Menu</button>
