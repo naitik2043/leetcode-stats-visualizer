@@ -59,15 +59,20 @@ function normalizeContestHistory(payload, username) {
 }
 async function loadCodeforcesContestHistory(username, fetchImpl = fetch) {
   validateHandle(username);
-  let response;
+  const url = new URL("https://codeforces.com/api/user.rating");
+  url.searchParams.set("handle", username);
+  let payload;
   try {
-    const url = new URL("https://codeforces.com/api/user.rating");
-    url.searchParams.set("handle", username);
-    response = await fetchImpl(url.toString(), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10000) });
+    const { requestCodeforces } = require("./developer-platforms");
+    payload = await requestCodeforces(url.toString(), fetchImpl);
   } catch (error) {
-    throw new ContestDataError(error && error.name === "TimeoutError" ? "Codeforces timed out." : "Unable to reach Codeforces.", 504, "UPSTREAM_UNAVAILABLE");
+    throw new ContestDataError(
+      error && error.message ? error.message : "Unable to reach Codeforces.",
+      error && error.status ? error.status : 502,
+      error && error.code ? error.code : "UPSTREAM_UNAVAILABLE"
+    );
   }
-  if (!response.ok) throw new ContestDataError(response.status === 429 ? "Codeforces rate limit reached." : "Codeforces contest history is temporarily unavailable.", response.status === 429 ? 429 : 502);
-  return normalizeContestHistory(await response.json().catch(() => ({})), username);
+  return normalizeContestHistory(payload, username);
 }
+
 module.exports = { ContestDataError, validateHandle, normalizeContestHistory, loadCodeforcesContestHistory };
