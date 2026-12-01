@@ -113,6 +113,22 @@
       "destination": "/pages/mock-interview.html"
     },
     {
+      "source": "/coach.html",
+      "destination": "/pages/coach.html"
+    },
+    {
+      "source": "/company-prep.html",
+      "destination": "/pages/company-prep.html"
+    },
+    {
+      "source": "/contest-intelligence.html",
+      "destination": "/pages/contest-intelligence.html"
+    },
+    {
+      "source": "/community.html",
+      "destination": "/pages/community.html"
+    },
+    {
       "source": "/favicon.svg",
       "destination": "/assets/images/favicon.svg"
     },
