@@ -39,7 +39,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Transparent practice foundation index with published equal-weight methodology.
 - [x] Evidence-linked practice recommendations and lower solved-count topic candidates.
 - [x] Private mistake-pattern summary derived only from the signed-in user's revision records.
-- [x] SM-2 spaced-repetition scheduling with due/upcoming/mastered states, bounded intervals, quality ratings and deterministic scheduling tests.
+- [x] SM-2 spaced-repetition scheduling with due/upcoming/mastered states, bounded intervals, quality ratings and deterministic scheduling tests. Successful recall never auto-declares mastery; users control the mastered state.
 - [x] Per-problem practice stopwatch with exact-second persistence when stopped, plus due/upcoming/mastered queue filters.
 - [x] Optional user-recorded attempts-before-acceptance and time-spent metadata, validated and aggregated only from the owner's private revision items.
 - [x] Personalized 7-day, 30-day and 90-day roadmap generator.
@@ -64,7 +64,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - First-attempt success, retries per problem and time-to-solve cannot be reliably inferred from the current public profile response. LeetMetric therefore offers optional manual fields in the private revision journal; their aggregate reflects only the problems the user records and is not a complete account-wide rate.
 - The practice foundation index measures a deliberately small set of observable signals. It is not a hiring prediction or a validated interview-readiness score.
 - The roadmap generator creates an editable study outline, not a verified list of LeetCode problem URLs. Completion can be stored locally or synchronized to the signed-in account when the saved profile matches.
-- The revision timer records exact elapsed seconds for the current dashboard session and persists them when the user stops the timer. An active timer is not restored after the page is closed or refreshed; automatic LeetCode submission capture is not implemented.
+- The revision timer records exact elapsed seconds for the current dashboard session and persists them when the user stops the timer. An active timer is not restored after the page is closed or refreshed; automatic LeetCode submission capture is not implemented. Successful SM-2 ratings schedule another review but do not automatically label a problem mastered.
 - The Code Review Lab is static pattern matching. It is not an AST-based compiler, AI reviewer, execution sandbox, complexity proof or correctness verifier.
 - Interview preparation self-ratings are user-entered and stored in the current browser.
 - Progress exports include private snapshots only when the signed-in account has saved the selected username.
