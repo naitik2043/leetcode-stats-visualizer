@@ -7,7 +7,7 @@ LeetMetric uses Node.js serverless handlers in `api/`. Authenticated workspace r
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/leetcode/:username` | Fetch and normalize a public LeetCode profile. Limited to 120 requests per hour per source bucket. Includes cache freshness metadata and may serve a clearly labelled cached snapshot for up to 60 minutes during transient upstream failures. |
-| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, a shared Upstash Redis profile cache when configured, bounded per-instance fallback caching and in-flight deduplication. |
+| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, an optional Upstash Redis cache, a MongoDB shared-cache fallback and bounded per-instance cache fallback if shared storage is unavailable. |
 | POST | `/api/contact` | Validate and store a contact request. |
 
 Public profile lookups do not require a LeetMetric account. LeetMetric does not request LeetCode passwords, session cookies or access tokens.
@@ -73,12 +73,12 @@ The hourly GitHub Actions uptime monitor defaults to `https://leetmetric-sooty.v
 | `EMAIL_FROM` | Password recovery | Verified Resend sender address. |
 | `APP_URL` | Password recovery links | Canonical application URL. |
 | `PASTE_APP_URL` | Paste Vault handoff | Origin of the separately deployed Paste Vault application. |
-| `UPSTASH_REDIS_REST_URL` | Optional shared rate limiting and public profile caching | Upstash Redis HTTPS REST endpoint. |
-| `UPSTASH_REDIS_REST_TOKEN` | Optional shared rate limiting and public profile caching | Server-side Upstash REST token. |
+| `UPSTASH_REDIS_REST_URL` | Optional accelerator | Upstash Redis HTTPS REST endpoint; MongoDB provides shared storage if omitted. |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional accelerator | Server-side Upstash REST token; never required when using MongoDB shared storage. |
 
 Account routes return a service-unavailable response when required database or authentication configuration is missing. They do not create fake accounts or claim that an email was sent when email delivery is not configured.
 
-When both Upstash variables are present, public profile lookups and workspace/auth/contact routes use an atomic Redis rate-limit script, and normalized LeetCode, Codeforces and GitHub snapshots use namespaced Redis entries with bounded TTLs. When Redis is not configured or unavailable, LeetMetric uses atomic MongoDB counters and expiring MongoDB cache records shared across serverless instances. The bounded process-local limiter is the final fail-open fallback only when shared storage is unavailable. Paste Vault launch uses the same shared limiter chain.
+When both Upstash variables are present, public profile lookups and workspace/auth/contact routes use an atomic Redis rate-limit script, and normalized LeetCode, Codeforces and GitHub snapshots use namespaced Redis entries with bounded TTLs. When Redis is not configured or unavailable, LeetMetric uses atomic MongoDB counters and expiring MongoDB cache records shared across serverless instances. The bounded process-local limiter is the final fail-open fallback only when shared MongoDB storage is unavailable. Paste Vault launch uses the same shared limiter chain.
 
 ## Security controls
 
@@ -88,7 +88,7 @@ When both Upstash variables are present, public profile lookups and workspace/au
 - Password hashes, reset-token hashes, session values and one-time integration ticket hashes are never included in public user payloads or account exports.
 - User input is validated and bounded before database writes or upstream requests.
 - Resource reads, updates and deletes include the authenticated owner ID in their database filters.
-- Rate-limit keys hash the route bucket and source address before they are sent to Upstash. Raw IP values are not used as Redis keys.
+- Rate-limit keys hash the route bucket and source address before they are sent to the configured shared storage provider (Upstash Redis or MongoDB). Raw IP values are not stored as cache or counter keys.
 - Structured operational logs use an allowlist and exclude email addresses, IP addresses, passwords, tokens and request payload contents.
 - Never commit `.env`, MongoDB credentials, API keys or production secrets.
 
