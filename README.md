@@ -21,6 +21,8 @@ LeetMetric is an independent LeetCode analytics and learning workspace. It turns
 | DSA Roadmap | /roadmap.html | Editable 7/30/90-day practice outline |
 | Code Review Lab | /code-lab.html | Browser-only static pattern analysis for C++, Java, Python, JavaScript and C |
 | Interview Readiness | /readiness.html | DSA signals plus user-entered interview preparation self-assessment |
+| Mock Interview | /mock-interview.html | Timed original DSA prompts, structured notes, rubric and browser-local history |
+| Operations | /operations.html | Live health, hourly status history, latency and incident acknowledgement links |
 | Progress Reports | /reports.html | JSON/CSV/print exports and authorized snapshot history |
 | Developer Profile | /developer-profile.html | Read-only LeetCode, Codeforces and GitHub public profile overview |
 | About / FAQ / Contact | /about.html, /faq.html, /contact.html | Product information and contact |
@@ -60,6 +62,8 @@ LeetMetric is an independent LeetCode analytics and learning workspace. It turns
 - Personalized 7-day, 30-day and 90-day DSA roadmap generation, browser-local progress, account synchronization and JSON export.
 - Browser-only static code review heuristics for common loop, sorting and collection patterns.
 - Interview preparation self-assessment combining a DSA practice signal with user-entered ratings for CS fundamentals, project ownership, communication, mock interviews and resume alignment.
+- Timed mock interview practice with six original prompts, a pause/resume timer, structured reasoning notes, a five-dimension deterministic self-review rubric, and up to 20 browser-local sessions with JSON export. This is a practice aid, not AI evaluation.
+- Public Operations status page with live `/api/health` database ping, hourly scheduled status history, 24-hour success/latency summaries, and GitHub issue-based incident tracking/acknowledgement.
 - Progress reports with JSON/CSV export, print support and conservative next-milestone pace estimate when sufficient private history exists.
 - Cross-platform public profile summary for LeetCode, Codeforces and GitHub; Codeforces user data uses its public API, and GitHub languages/stars are explicitly sampled from up to 100 owner repositories.
 
@@ -193,8 +197,8 @@ npm run dev
 | EMAIL_FROM | Password reset emails | Verified sender address |
 | APP_URL | Recommended | Canonical public application URL |
 | PASTE_APP_URL | Paste Vault integration | Paste Vault origin |
-| UPSTASH_REDIS_REST_URL | Optional shared rate limiting and public profile cache | Upstash Redis HTTPS REST URL |
-| UPSTASH_REDIS_REST_TOKEN | Optional shared rate limiting and public profile cache | Upstash Redis standard server-side token |
+| UPSTASH_REDIS_REST_URL | Optional | Upstash Redis REST URL; MongoDB is the shared fallback |
+| UPSTASH_REDIS_REST_TOKEN | Optional | Upstash Redis server-side token |
 
 Generate a session secret locally:
 
@@ -258,11 +262,11 @@ npm run test:e2e
 
 The command performs JavaScript syntax checks, static HTML/asset contract checks and runs Node's built-in unit test suite. GitHub Actions uses Node.js 24 and runs these checks on pushes to main and feature branches and on pull requests targeting main. A separate CI job starts an ephemeral MongoDB 7 replica set and runs transaction, owner-isolation, concurrent daily-snapshot and optimistic-concurrency integration tests. The Chromium browser suite checks homepage navigation/theme, static code analysis, stale-roadmap fallback, authenticated dashboard export controls and roadmap cloud-sync conflicts. API responses are mocked in Playwright; the MongoDB integration job uses a real temporary database service, not production data.
 
-CI also runs `npm run test:integration` against an ephemeral MongoDB replica set. It exercises account-data transaction cleanup, owner isolation, concurrent daily-snapshot upserts and roadmap compare-and-set updates. Playwright mocks API responses for authenticated dashboard export journeys and roadmap conflict handling; these tests do not sign in to or mutate a live production account. `axe-core` checks WCAG 2.1 A/AA rules on the homepage, features, roadmap and Code Review Lab, while responsive tests check horizontal overflow at 360, 390, 768, 1024 and 1440 pixels. Screenshot-based visual regression remains planned. An hourly GitHub Actions uptime monitor is included; set the `LEETMETRIC_HEALTHCHECK_URL` Actions secret after the health endpoint is deployed. Optionally set `OPS_ALERT_WEBHOOK_URL` to receive failure notifications. Public profile lookups and workspace/auth/contact routes use bounded IP-based rate limits. Without Upstash credentials, the limiter is scoped to each serverless instance. When both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are configured, shared rate-limit buckets use an atomic Redis Lua script across instances, and public LeetCode, Codeforces and GitHub profile snapshots use a namespaced Redis cache with fixed provider-specific TTLs (5 minutes for developer profiles; up to 60 minutes stale retention for LeetCode profiles). If Redis is temporarily unavailable, the application logs a sanitized fallback event and uses its local limiter; that degraded mode is not globally distributed. The Paste Vault launch route also uses the shared limiter when Upstash is configured; a bounded process-local fallback remains available during Redis outages. If Redis is unconfigured or temporarily unavailable, public profile lookup continues with the bounded process-local cache; Redis cache records contain normalized public profile data only, use hashed keys and expire automatically.
+CI also runs `npm run test:integration` against an ephemeral MongoDB replica set. It exercises account-data transaction cleanup, owner isolation, concurrent daily-snapshot upserts, roadmap compare-and-set updates, MongoDB-backed shared rate limiting and profile-cache persistence. Playwright mocks API responses for account exports, roadmap conflicts, mock interviews and the Operations status page; it does not mutate a live production account. `axe-core` checks WCAG 2.1 A/AA rules on core product pages, while responsive tests check horizontal overflow at common phone, tablet and desktop widths. A visual-review job captures desktop and mobile screenshots for six important routes and uploads them as a 14-day CI artifact; pixel-diff baselines remain a manual review step. An hourly GitHub Actions monitor checks the canonical production health endpoint by default, stores privacy-safe history on a non-deploying `ops-metrics` branch, opens an incident issue on failure and closes it after a successful recovery check. A repository owner, member or collaborator can acknowledge an incident by commenting `/ack`. Optional `LEETMETRIC_HEALTHCHECK_URL` and `OPS_ALERT_WEBHOOK_URL` secrets override the defaults; neither is required for monitoring to run. Public profile lookups and workspace/auth/contact routes use bounded IP-based rate limits. Without Upstash credentials, the limiter is scoped to each serverless instance. Distributed rate-limit counters and shared public-profile cache records use atomic MongoDB operations with TTL indexes, so the configured MongoDB deployment provides cross-instance coordination without requiring a separate Redis service. Upstash Redis can optionally accelerate these paths; when Redis is absent or unavailable, MongoDB remains the shared fallback. The bounded process-local limiter/cache is used only when shared storage is unavailable. Profile cache keys are hashed, records are size-limited and all shared cache records expire automatically.
 
 ## Roadmap
 
-The maintained implementation roadmap lives in docs/PRODUCT-ROADMAP.md. Remaining planned items include screenshot-based visual regression, shared Redis profile caching, richer operational metrics dashboards, an optional server-side AI study coach, isolated code execution, additional platform integrations and any future frontend migration. These are not represented as shipped features.
+The maintained implementation roadmap lives in `docs/PRODUCT-ROADMAP.md`. Remaining work that needs external services or dedicated infrastructure includes AI-assisted coaching (AI provider credentials), secure code execution (isolated sandbox infrastructure), company question banks and further platform integrations where stable permitted data sources exist. Screenshot captures are available as CI review artifacts; pixel-diff baselines still require explicit human review.
 
 ## Security and privacy
 
@@ -276,6 +280,12 @@ The maintained implementation roadmap lives in docs/PRODUCT-ROADMAP.md. Remainin
 ## Contributing
 
 Focused pull requests are welcome. Include context, reproduction steps, test output and screenshots for visible UI changes. Keep feature documentation aligned with the shipped implementation.
+
+## Maintainer and contributor
+
+This project is maintained and listed under a single contributor:
+
+- **Naitik Gupta** — GitHub: [@naitik2043](https://github.com/naitik2043)
 
 ## License
 
