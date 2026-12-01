@@ -21,6 +21,7 @@
         <div class="coach-field"><label for="coach-question">WHAT ARE YOU WORKING ON?</label><textarea id="coach-question" minlength="8" maxlength="1600" rows="5" required placeholder="Explain the problem, your approach, or the concept that feels unclear…"></textarea><small>Be specific about what you tried and where you got stuck.</small></div>
         <div class="coach-field"><label for="coach-code">CODE (OPTIONAL)</label><textarea id="coach-code" maxlength="5000" rows="8" spellcheck="false" placeholder="// Paste a focused snippet. The coach does not execute code."></textarea></div>
         <div class="coach-field"><label for="coach-context">ADDITIONAL CONTEXT (OPTIONAL)</label><textarea id="coach-context" maxlength="2000" rows="3" placeholder="Constraints, expected complexity, test case, language…"></textarea></div>
+        <label class="coach-consent"><input id="coach-consent" type="checkbox" required> I understand that my question and any code I paste will be sent to the AI provider configured by LeetMetric to generate a response.</label>
         <button id="coach-submit" class="primary-button" type="submit">Ask the DSA Coach →</button>
         <p id="coach-status" class="coach-status" role="status" aria-live="polite">Sign in and configure an AI provider on the server to begin.</p>
       </form>
