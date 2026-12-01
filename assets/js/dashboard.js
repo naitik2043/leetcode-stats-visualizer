@@ -1,4 +1,6 @@
 (() => {
+  // Capture the incoming path before other deferred modules remove one-time query parameters.
+  const initialReturnPath = window.location.pathname + window.location.search + window.location.hash;
   const welcomeName = document.getElementById("welcome-name");
   const welcomeEmail = document.getElementById("welcome-email");
   const savedInput = document.getElementById("saved-username");
@@ -16,7 +18,7 @@
       if (response.status === 503) throw new Error("Account storage is not configured on this deployment yet.");
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.user) {
-        const next = window.location.pathname + window.location.search + window.location.hash;
+        const next = initialReturnPath;
         const loginUrl = new URL("/login.html", window.location.origin);
         loginUrl.searchParams.set("next", next || "/dashboard.html");
         window.location.replace(loginUrl.toString());
