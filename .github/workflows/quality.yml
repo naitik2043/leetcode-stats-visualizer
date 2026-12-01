@@ -26,8 +26,16 @@ jobs:
         run: npm run check
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
-      - name: Run browser smoke tests
+      - name: Run browser smoke tests and visual review captures
         run: npm run test:e2e
+      - name: Upload desktop and mobile visual review captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leetmetric-visual-review-${{ github.run_number }}
+          path: test-results/visual-review/*.png
+          if-no-files-found: warn
+          retention-days: 14
 
   mongodb-integration:
     name: MongoDB replica-set integration tests
