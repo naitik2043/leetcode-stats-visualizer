@@ -19,10 +19,15 @@ function publicPayload(profile) {
   };
 }
 async function getGithubBio(username) {
-  const response = await fetch("https://api.github.com/users/" + encodeURIComponent(username), {
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "LeetMetric-GitHub-Ownership-Verification" },
-    signal: AbortSignal.timeout(8000)
-  });
+  let response;
+  try {
+    response = await fetch("https://api.github.com/users/" + encodeURIComponent(username), {
+      headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "LeetMetric-GitHub-Ownership-Verification" },
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch (error) {
+    throw Object.assign(new Error(error && error.name === "TimeoutError" ? "GitHub verification timed out." : "Unable to reach GitHub verification right now."), { status: 502 });
+  }
   const body = await response.json().catch(() => ({}));
   if (response.status === 404) throw Object.assign(new Error("GitHub username was not found."), { status: 404 });
   if (response.status === 403 || response.status === 429) throw Object.assign(new Error("GitHub rate limit reached. Try again later."), { status: 429 });
