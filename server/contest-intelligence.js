@@ -16,7 +16,7 @@ function normalizeContestHistory(payload, username) {
     if (/limit|too many/i.test(comment)) throw new ContestDataError("Codeforces request limit reached. Try again later.", 429, "UPSTREAM_RATE_LIMIT");
     throw new ContestDataError("Codeforces returned an invalid contest history.", 502, "INVALID_UPSTREAM_PAYLOAD");
   }
-  const history = payload.result.filter((row) => row && Number.isFinite(Number(row.ratingUpdateTimeSeconds)))
+  const history = payload.result.filter((row) => row && row.ratingUpdateTimeSeconds !== null && row.ratingUpdateTimeSeconds !== undefined && row.ratingUpdateTimeSeconds !== "" && Number.isSafeInteger(Number(row.ratingUpdateTimeSeconds)) && Number(row.ratingUpdateTimeSeconds) >= 0 && Number(row.ratingUpdateTimeSeconds) <= 253402300799)
     .map((row) => ({
       contestId: Number(row.contestId) || null,
       contestName: String(row.contestName || "Codeforces contest").slice(0, 160),
@@ -45,7 +45,7 @@ function normalizeContestHistory(payload, username) {
       currentRating: rated.length ? rated[rated.length - 1].newRating : null,
       peakRating: rated.length ? Math.max(...rated.map((row) => row.newRating)) : null,
       lowestRating: rated.length ? Math.min(...rated.map((row) => row.newRating)) : null,
-      totalRatingChange: rated.length ? rated[rated.length - 1].newRating - rated[0].oldRating : null,
+      totalRatingChange: rated.length && rated[0].oldRating !== null ? rated[rated.length - 1].newRating - rated[0].oldRating : null,
       averageChange: average(changes),
       lastTenAverageChange: average(lastTen),
       positiveContests: changes.filter((n) => n > 0).length,
