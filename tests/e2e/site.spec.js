@@ -158,3 +158,49 @@ test("tablet navigation uses the compact menu instead of squeezing desktop links
   await expect(page.locator("#site-navigation-panel .site-menu-group")).toHaveCount(4);
   await expect(page.locator("#site-navigation-panel").getByRole("link", { name: "Code Vault" })).toBeVisible();
 });
+
+test("authenticated users get an accessible profile menu with settings and sign out", async ({ page }) => {
+  const user = { id: "account-menu-user", name: "Naitik Gupta", email: "naitik@example.test", leetcodeUsername: "naitik_gupta" };
+  let logoutCalls = 0;
+  await page.route("**/api/auth/me", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ user }) }));
+  await page.route("**/api/auth/logout", (route) => {
+    logoutCalls += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.goto("/");
+  const profileButton = page.getByRole("button", { name: "Open account menu for Naitik Gupta" });
+  await expect(profileButton).toBeVisible();
+  await expect(profileButton.locator(".account-avatar")).toHaveText("NG");
+  await profileButton.click();
+  const panel = page.locator("#account-menu-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator(".account-identity-name")).toHaveText(user.name);
+  await expect(panel.locator(".account-identity-email")).toHaveText(user.email);
+  await expect(panel.getByRole("link", { name: /Profile & preferences/ })).toHaveAttribute("href", "/dashboard.html#profile-settings");
+  await expect(panel.getByRole("link", { name: /Account & privacy/ })).toHaveAttribute("href", "/dashboard.html#account-settings");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(profileButton).toHaveAttribute("aria-expanded", "false");
+  await profileButton.click();
+  await panel.getByRole("button", { name: /Sign out/ }).click();
+  await expect.poll(() => logoutCalls).toBe(1);
+  await expect(page).toHaveURL("/");
+});
+
+test("public navigation keeps sign-in actions when no account session exists", async ({ page }) => {
+  await page.route("**/api/auth/me", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ user: null }) }));
+  await page.goto("/");
+  await expect(page.locator("#header-actions").getByRole("link", { name: "Log in" })).toBeVisible();
+  await expect(page.locator("#header-actions").getByRole("link", { name: "Create account" })).toBeVisible();
+  await expect(page.locator(".account-menu-trigger")).toHaveCount(0);
+});
+
+test("feature navigation closes when clicking outside", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.locator(".site-menu-toggle");
+  await toggle.click();
+  await expect(page.locator("#site-navigation-panel")).toBeVisible();
+  await page.locator("main").click({ position: { x: 8, y: 8 } });
+  await expect(page.locator("#site-navigation-panel")).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
