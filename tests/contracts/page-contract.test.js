@@ -142,6 +142,9 @@ test("new product pages, API rewrites and browser extension files are present", 
   assert.match(communityApi, /ProfileSnapshot/);
   const coachApi = fs.readFileSync(path.join(root, "api/coach.js"), "utf8");
   assert.match(coachApi, /AI_API_KEY/);
+  assert.match(coachApi, /VERCEL_OIDC_TOKEN/);
+  assert.match(coachApi, /aiAuthToken/);
+  assert.ok(coachApi.includes("https://ai-gateway.vercel.sh/v1"));
   assert.match(coachApi, /rateLimitShared/);
   assert.match(coachApi, /aiProviderConsent !== true/);
   assert.match(coachApi, /savedContextConsent !== true/);
