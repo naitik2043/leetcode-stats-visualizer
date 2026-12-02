@@ -276,7 +276,7 @@ The intelligence engine and Code Review Lab run in the browser. The Code Review 
 
 
 ### Advanced learning and community tools
-- **AI DSA Coach** — authenticated, consent-gated Socratic tutoring through an OpenAI-compatible provider. Requires server-side `AI_API_KEY` and `AI_MODEL`; optionally set `AI_BASE_URL`. No model key is exposed to the browser. The coach responds to user-supplied prompts and does not automatically read private account analytics or revision notes, nor execute or verify code.
+- **AI DSA Coach** — authenticated, consent-gated Socratic tutoring through an OpenAI-compatible provider. Requires server-side `AI_API_KEY` and `AI_MODEL`; optionally set `AI_BASE_URL`. No model key is exposed to the browser. By default, the coach uses the submitted prompt only; users may separately opt in per request to share the latest saved profile snapshot and/or up to five private revision entries, which are cited as evidence. It never executes or verifies code.
 - **Private company preparation packs** — owner-scoped CRUD, version-checked updates, problem status tracking and JSON export. Packs are user-curated and are not represented as official employer question lists.
 - **Contest intelligence** — LeetCode public contest ranking/history and Codeforces public `user.rating` history, with transparent descriptive rating-change and volatility calculations.
 - **GitHub ownership verification** — temporary one-time challenge in the public GitHub profile bio, hashed server-side and expiring after 15 minutes. No GitHub OAuth or password is requested.
