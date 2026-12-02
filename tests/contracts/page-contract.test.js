@@ -116,6 +116,11 @@ test("new product pages, API rewrites and browser extension files are present", 
   const dashboardAuth = fs.readFileSync(path.join(root, "assets/js/dashboard.js"), "utf8");
   assert.match(dashboardAuth, /initialReturnPath = window.location.pathname \+ window.location.search/);
   assert.match(dashboardAuth, /searchParams.set\("next", next/);
+  const developerPage = fs.readFileSync(path.join(pagesRoot, "developer-profile.html"), "utf8");
+  const developerScript = fs.readFileSync(path.join(root, "assets/js/developer-profile.js"), "utf8");
+  assert.match(developerPage, /developer-codeforces-history/);
+  assert.match(developerScript, /api\/contests\/codeforces/);
+  assert.match(developerScript, /rated-contest history/);
   const siteScript = fs.readFileSync(path.join(root, "assets/js/site.js"), "utf8");
   assert.match(siteScript, /function safePostAuthPath/);
   assert.match(siteScript, /target.origin !== window.location.origin/);
