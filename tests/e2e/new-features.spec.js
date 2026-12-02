@@ -35,6 +35,75 @@ test("AI DSA Coach requires separate consent before selected private context is 
   expect(coachRequests).toBe(0);
 });
 
+test("AI DSA Coach sends separately consented private context and displays source references", async ({ page }) => {
+  let submitted = null;
+  await page.route("**/api/**", async (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === "/api/coach") {
+      submitted = route.request().postDataJSON();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          answer: "Your saved total is 120 [S1].",
+          model: "test-model",
+          generatedAt: "2026-12-02T00:00:00.000Z",
+          aiGenerated: true,
+          sources: [{ reference: "S1", label: "Saved LeetCode profile snapshot", source: "LeetMetric private snapshot", asOf: "2026-12-01" }],
+          contextNotices: [],
+          disclaimer: "AI-generated."
+        })
+      });
+    }
+    return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "Sign in." }) });
+  });
+  await page.goto("/coach.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#coach-question").fill("Explain how a monotonic stack solves next greater element.");
+  await page.locator("#coach-consent").check();
+  await page.locator("#coach-context-snapshot").check();
+  await page.locator("#coach-context-consent").check();
+  await page.locator("#coach-submit").click();
+  await expect(page.locator("#coach-answer")).toContainText("Your saved total is 120");
+  await expect(page.locator("#coach-answer")).toContainText("[S1] Saved LeetCode profile snapshot");
+  expect(submitted.contextSelection).toEqual({ includeLatestSnapshot: true, includeRevisionNotes: false });
+  expect(submitted.savedContextConsent).toBe(true);
+  await expect(page.locator("#coach-context-consent")).not.toBeChecked();
+});
+
+test("developer profile renders source-attributed Codeforces contest history", async ({ page }) => {
+  await page.route("**/api/**", async (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === "/api/developer/codeforces/sample_handle") {
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({
+          platform: "Codeforces", username: "sample_handle",
+          url: "https://codeforces.com/profile/sample_handle",
+          rating: 1250, maxRating: 1300, rank: "specialist", maxRank: "specialist",
+          contribution: 0, friendOfCount: 3, lastOnlineAt: 0, registrationAt: 1700000000
+        })
+      });
+    }
+    if (pathname === "/api/contests/codeforces/sample_handle") {
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({
+          platform: "Codeforces", username: "sample_handle",
+          summary: { contests: 2, lastTenAverageChange: 15, totalRatingChange: 30, positiveContests: 2, negativeContests: 0 },
+          history: [{ contestName: "Sample Round", date: "2026-11-30T00:00:00.000Z", change: 30, rank: 100, newRating: 1250 }]
+        })
+      });
+    }
+    return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "Sign in." }) });
+  });
+  await page.goto("/developer-profile.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#dev-codeforces").fill("sample_handle");
+  await page.locator("#dev-submit").click();
+  await expect(page.locator("#developer-codeforces-history")).toContainText("Codeforces rated-contest history");
+  await expect(page.locator("#developer-codeforces-history")).toContainText("Sample Round");
+  await expect(page.locator("#developer-codeforces-history")).toContainText("Last 10 average change");
+});
+
 test("company preparation workspace exposes pack builder and problem entry", async ({ page }) => {
   await interceptPrivateApis(page);
   await page.goto("/company-prep.html", { waitUntil: "domcontentloaded" });
