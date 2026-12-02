@@ -72,7 +72,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - The frontend remains static HTML/CSS/Vanilla JavaScript with Vercel Node.js functions. React/Vite and an Express service are not part of the current implementation.
 - Codeforces API calls are subject to the platform’s documented request-frequency limit; the serverless adapter adds per-instance pacing and caching, but cannot guarantee a global request schedule across separate serverless instances. GitHub public REST requests are subject to unauthenticated rate limits.
 - GitHub language and star totals use a bounded recent repository sample (up to 100 owner repositories), not all repositories.
-- Codeforces/GitHub username lookups do not prove that those profiles belong to the same person as the LeetCode profile.
+- Codeforces/GitHub username lookups do not prove that those profiles belong to the same person as the LeetCode profile. Codeforces contest history is capped to the latest 100 rating updates; GitHub language/star totals use up to 100 owner repositories and are explicitly sample-based.
 - The Paste Vault integration requires PASTE_APP_URL, shared MongoDB configuration and its own deployment.
 
 ## Planned work
@@ -105,18 +105,18 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [ ] Add official company-specific question collections only with a maintained, licensed or otherwise reliable question data source.
 
 ### P3 — Developer ecosystem
-- [ ] Extend the existing Codeforces/GitHub public profile overview with deeper historical and repository analytics where platform limits permit.
+- [x] Extend the Codeforces/GitHub public profile overview with source-attributed Codeforces rated-contest history (latest 100 records) and a bounded GitHub owner-repository sample with language, star and recent-project summaries.
 - [ ] Add CodeChef, AtCoder and GeeksforGeeks integrations where stable public APIs or permitted data sources exist.
 - [x] Add GitHub ownership verification using a short-lived public-bio challenge, plus explicit opt-in publication and unpublish controls. LeetCode and Codeforces usernames remain public lookups, not verified ownership.
-- [ ] Build a unified developer profile with source attribution and duplicate-problem handling.
+- [x] Build a unified developer profile with per-platform source attribution and duplicate-safe reporting: platform solved totals remain separate and are never summed because there is no shared canonical problem identifier across providers. Exact cross-platform problem deduplication remains unavailable.
 - [x] Add an opt-in, minimal verified-GitHub leaderboard with explicit publication and unpublish controls.
 - [ ] Add public challenges, posts, comments and direct messages only after moderation, reporting and privacy controls are designed.
 
 ### Platform evolution
 - [ ] Migrate the static frontend to React + Vite in incremental route-sized steps after parity tests exist.
-- [ ] Evaluate an Express service only if routing, background jobs or deployment needs justify a separate API runtime.
-- [ ] Add API versioning and shared service contracts before introducing multiple frontends.
-- [ ] Keep deployment and production release steps explicit; code pushes must not silently trigger a manual Vercel redeploy request.
+- [x] Evaluate an Express service: retain the current Vercel serverless API because the product has no separate API runtime or background-job requirement that justifies another deployment surface.
+- [ ] Add API versioning and shared service contracts before introducing multiple frontends; there is currently one static frontend and one serverless API surface.
+- [x] Keep deployment and production release steps explicit. A release runbook documents the branch/PR sequence, CI gates, environment checks, manual promotion and rollback; Git-triggered Vercel deployment is disabled for the active feature branch until the release is explicitly approved.
 
 ## Release acceptance checklist
 
