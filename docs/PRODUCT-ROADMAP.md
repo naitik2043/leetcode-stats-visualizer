@@ -97,7 +97,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Add optional Upstash Redis acceleration for rate limiting and shared profile caching, with MongoDB as the shared fallback and bounded in-memory limiting as the final fail-open path.
 
 ### P2 — AI-assisted learning and interview preparation
-- [x] Add an authenticated, consent-gated server-side AI DSA Coach with configurable OpenAI-compatible provider and Socratic hints. It responds to explicit user prompts and does not automatically read private analytics or revisions.
+- [x] Add an authenticated, consent-gated server-side AI DSA Coach with configurable OpenAI-compatible provider and Socratic hints. Prompt/code sharing requires explicit consent; saved profile snapshots and up to five private revision entries are optional, separately consented per request, owner-scoped and cited as evidence. Unselected record types are not queried or sent.
 - [x] Add optional, separately consented context-sharing that uses only the selected latest saved profile snapshot and/or up to five recent private revision entries, with exact evidence references and an AI-generated label. Unselected record types are not queried or sent.
 - [x] Add AI explanations with citations to the exact selected stored snapshot/revision references and a visible AI-generated label; the feature distinguishes public-profile snapshot metrics from user-reported revision fields.
 - [ ] Add verified problem test execution in an isolated sandbox; requires separately provisioned sandbox infrastructure and must never run untrusted code in the main API process.
