@@ -145,6 +145,7 @@ test("new product pages, API rewrites and browser extension files are present", 
   assert.match(coachApi, /VERCEL_OIDC_TOKEN/);
   assert.match(coachApi, /aiAuthToken/);
   assert.ok(coachApi.includes("https://ai-gateway.vercel.sh/v1"));
+  assert.doesNotMatch(coachApi, /AI coaching is not configured\\. Set AI_API_KEY/);
   assert.match(coachApi, /rateLimitShared/);
   assert.match(coachApi, /aiProviderConsent !== true/);
   assert.match(coachApi, /savedContextConsent !== true/);
