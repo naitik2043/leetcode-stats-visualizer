@@ -71,6 +71,14 @@ test("all labels with a for attribute target a control on the same page", () => 
   }
 });
 
+test("public and dashboard profile lookups use a neutral username example", () => {
+  const homepage = fs.readFileSync(path.join(pagesRoot, "index.html"), "utf8");
+  const dashboard = fs.readFileSync(path.join(pagesRoot, "dashboard.html"), "utf8");
+  assert.ok(homepage.includes('placeholder="e.g. leetcode_username"'));
+  assert.ok(dashboard.includes('placeholder="e.g. leetcode_username"'));
+  assert.doesNotMatch(homepage + dashboard, /Naitik_Gupta/);
+});
+
 test("dashboard revision workflow exposes spaced-repetition filters and practice timer", () => {
   const source = fs.readFileSync(path.join(pagesRoot, "dashboard.html"), "utf8");
   assert.match(source, /data-revision-filter="due"/);
