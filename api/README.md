@@ -25,6 +25,12 @@ Public profile lookups do not require a LeetMetric account. LeetMetric does not 
 
 Passwords are hashed with bcryptjs. Session tokens are signed and stored in an HttpOnly, SameSite=Lax cookie (Secure in production). Password-reset tokens are random, stored only as SHA-256 hashes, expire and are consumed with a single atomic compare-and-update so concurrent requests cannot reuse a token.
 
+## Authenticated AI endpoint
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/coach` | Send an explicitly consented DSA prompt/code to the configured server-side OpenAI-compatible provider. Optional saved context is off by default; selected saved snapshot/revision records require a separate consent and are returned as evidence references. Requests are authenticated and rate-limited; prompt/response content is not persisted by LeetMetric. |
+
 ## Authenticated workspace endpoints
 
 All routes below require a valid LeetMetric session unless noted otherwise.
