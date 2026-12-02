@@ -18,8 +18,24 @@
   <img alt="Database" src="https://img.shields.io/badge/Database-MongoDB-47A248">
 </p>
 
+## Product Preview
+
+Explore the main workspace and the analytics view in the live application.
+
+### Dashboard — Personal DSA Workspace
+
 <p align="center">
-  <img src="assets/images/preview.png" alt="LeetMetric application preview" width="100%">
+  <a href="https://leetmetric-sooty.vercel.app/dashboard.html">
+    <img src="assets/images/Dashboard.png" alt="LeetMetric dashboard showing the personal DSA progress workspace" width="100%">
+  </a>
+</p>
+
+### Performance Intelligence — Analytics & Practice Insights
+
+<p align="center">
+  <a href="https://leetmetric-sooty.vercel.app/intelligence.html">
+    <img src="assets/images/Performance%20Intelligence.png" alt="LeetMetric performance intelligence analytics and practice insights" width="100%">
+  </a>
 </p>
 
 > LeetMetric is an independent learning and analytics project. It is not affiliated with, endorsed by, or sponsored by LeetCode.
