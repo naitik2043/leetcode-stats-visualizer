@@ -70,7 +70,7 @@ The following matrix separates shipped code from optional service configuration 
 
 ## Product capabilities
 
-Release procedure: see [docs/RELEASE-RUNBOOK.md](docs/RELEASE-RUNBOOK.md). Source pushes and CI validation are not production-release approval; Git-triggered Vercel deployment is disabled for the active feature branch until a release is explicitly requested.
+Release procedure: see [docs/RELEASE-RUNBOOK.md](docs/RELEASE-RUNBOOK.md). PR #12 and PR #13 are merged into main. Git-triggered Vercel deployments remain disabled for main and both feature branches; source merges and CI validation do not authorize a production redeploy.
 
 ### Public LeetCode analytics
 - Solved totals and Easy / Medium / Hard distribution.
