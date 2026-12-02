@@ -7,7 +7,7 @@ LeetMetric uses Node.js serverless handlers in `api/`. Authenticated workspace r
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/leetcode/:username` | Fetch and normalize a public LeetCode profile. Limited to 120 requests per hour per source bucket. Includes cache freshness metadata and may serve a clearly labelled cached snapshot for up to 60 minutes during transient upstream failures. |
-| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, an optional Upstash Redis cache, a MongoDB shared-cache fallback and bounded per-instance cache fallback if shared storage is unavailable. |
+| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, an optional Upstash Redis cache, a MongoDB shared-cache fallback and bounded per-instance cache fallback if shared storage is unavailable. |\n| GET | `/api/contests/:platform/:username` | Public Codeforces rating history (`user.rating`) with the latest 100 returned records and descriptive rating-change statistics. Limited to 90 requests per hour per source bucket; cached for five minutes. LeetCode contest data is normalized from its public profile response by the existing profile endpoint. |
 | POST | `/api/contact` | Validate and store a contact request. |
 
 Public profile lookups do not require a LeetMetric account. LeetMetric does not request LeetCode passwords, session cookies or access tokens.
