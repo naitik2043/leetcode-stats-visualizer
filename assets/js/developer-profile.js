@@ -214,7 +214,8 @@
       else data.errors[key] = result.reason && result.reason.message ? result.reason.message : "Unable to load this platform profile.";
     });
     render(data);
-    const loaded = keys.filter((key) => data[key]).length;
+    const requestedPlatforms = ["leetcode", "codeforces", "github"].filter((key) => usernames[key]);
+    const loaded = requestedPlatforms.filter((key) => data[key]).length;
     const freshness = data.leetcode ? " " + window.LeetMetricFreshness.describe(data.leetcode) : "";
     const stale = data.leetcode && window.LeetMetricFreshness.isStale(data.leetcode);
     statusMessage(loaded + " of " + keys.length + " requested platform profile(s) loaded. Failures remain isolated to their platform." + freshness, loaded ? (stale ? "warning" : "success") : "error");
