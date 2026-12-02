@@ -4,11 +4,12 @@ This runbook separates source-code delivery, CI validation and deployment. A suc
 
 ## Current release hold
 
-- The current feature release remains on `feat/coach-company-contest-community` and is reviewed through PR #13.
-- PR #13 is stacked on PR #12. Merge PR #12 into `main` first; then retarget PR #13 to `main`, verify its merge base and checks, and review the combined diff before merging.
-- Git-triggered Vercel deployments are disabled for `feat/coach-company-contest-community` in `vercel.json`. GitHub Actions CI remains enabled.
-- Do not run `vercel deploy`, promote a deployment, change production aliases or retry a deployment until the release owner explicitly requests deployment.
-- No production deployment is part of the current source-code push.
+- PR #12 (spaced repetition and practice intelligence) and PR #13 (AI Coach, company preparation, contest intelligence, Chrome quick capture and verified community leaderboard) have both been merged into `main`.
+- The combined feature release is source-complete on `main`; merge commits: PR #12 `2acde66f6ec0be28e40588780547d2348859bda6`, PR #13 `8aed257a8fc5452e586a871884f3e4909ac93e20`.
+- Git-triggered Vercel deployments are disabled for `main`, `feat/practice-intelligence-v1-3` and `feat/coach-company-contest-community` in `vercel.json`. GitHub Actions CI remains enabled.
+- The production deployment is deliberately unchanged. Do not run `vercel deploy`, promote a deployment, change production aliases or retry a deployment until the release owner explicitly requests a release.
+- Optional AI provider credentials have not been provisioned by this source-code merge. AI Coach remains unavailable on a deployment until server-side `AI_API_KEY` and `AI_MODEL` are configured.
+
 
 ## Required checks before merge
 
@@ -40,4 +41,4 @@ If verification fails, stop further promotions. Reassign the production alias to
 
 ## Explicit non-goals
 
-This runbook does not authorize a merge, production deployment, environment-variable mutation, schema migration or external-provider credential change. Those actions require a separate release decision.
+The source merges described above are complete. This runbook does not authorize a production deployment, environment-variable mutation, schema migration or external-provider credential change. Those actions require a separate release decision.
