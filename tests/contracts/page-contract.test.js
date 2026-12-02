@@ -83,6 +83,29 @@ test("dashboard revision workflow exposes spaced-repetition filters and practice
   assert.match(revisions, /Start timer/);
 });
 
+test("serverless API entrypoints stay within the Vercel Hobby function limit and auth routes are rewritten safely", () => {
+  const apiRoot = path.join(root, "api");
+  const apiFiles = [];
+  function collectFiles(directory) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const target = path.join(directory, entry.name);
+      if (entry.isDirectory()) collectFiles(target);
+      else if (entry.isFile() && entry.name.endsWith(".js")) apiFiles.push(target);
+    }
+  }
+  collectFiles(apiRoot);
+  assert.ok(apiFiles.length <= 12, "Vercel Hobby supports at most 12 Serverless Functions; found " + apiFiles.length);
+  assert.equal(fs.existsSync(path.join(apiRoot, "auth.js")), true);
+  assert.equal(fs.existsSync(path.join(apiRoot, "auth/signup.js")), false);
+  assert.equal(fs.existsSync(path.join(root, "server/auth-routes.js")), true);
+
+  const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const rewrites = new Map(config.rewrites.map((item) => [item.source, item.destination]));
+  for (const action of ["signup", "login", "logout", "me", "forgot-password", "reset-password"]) {
+    assert.equal(rewrites.get("/api/auth/" + action), "/api/auth?action=" + action);
+  }
+});
+
 test("new product pages, API rewrites and browser extension files are present", () => {
   const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   const rewrites = new Map(vercel.rewrites.map((item) => [item.source, item.destination]));
