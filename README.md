@@ -273,7 +273,7 @@ The API is grouped into public lookups, authentication, private workspace operat
 | GET | <code>/api/health</code> | Public | No-store service and MongoDB health check. |
 | GET | <code>/api/leetcode/:username</code> | Public | Normalized public LeetCode profile analytics. |
 | GET | <code>/api/developer/:platform/:username</code> | Public | Public Codeforces or GitHub developer overview. |
-| GET | <code>/api/contests/:platform/:username</code> | Public | Contest rating history and descriptive statistics. |
+| GET | <code>/api/contests/:platform/:username</code> | Public | Codeforces rated-contest history and descriptive statistics. LeetCode contest data comes from the public profile response. |
 | GET | <code>/api/community</code> | Public | Opt-in verified community leaderboard. |
 | POST | <code>/api/contact</code> | Public | Validate and store a contact request. |
 | POST | <code>/api/auth/signup</code> | Public | Create a LeetMetric account. |
