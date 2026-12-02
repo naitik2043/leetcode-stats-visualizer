@@ -23,7 +23,12 @@ module.exports = async function coachHandler(req, res) {
     if (!req.body || req.body.aiProviderConsent !== true) {
       return json(res, 400, { error: "Confirm that your prompt and code may be sent to the configured AI provider before submitting." });
     }
-    if (!process.env.AI_API_KEY || !process.env.AI_MODEL) {
+    // On Vercel, VERCEL_OIDC_TOKEN authenticates directly with AI Gateway.
+    // AI_API_KEY remains an optional BYOK override for providers or local development.
+    const aiAuthToken = process.env.AI_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+    if (!aiAuthToken || !process.env.AI_MODEL) {
+      return json(res, 503, { error: "AI coaching is not configured. Deploy on Vercel with OIDC enabled, or set a server-side AI_API_KEY and AI_MODEL." });
+    }
       return json(res, 503, { error: "AI coaching is not configured. Set AI_API_KEY and AI_MODEL on the server; no key is required in the browser." });
     }
 
@@ -58,7 +63,10 @@ module.exports = async function coachHandler(req, res) {
       savedContext = buildCoachContextEvidence(contextSelection, snapshot, revisions, savedUsername);
     }
 
-    const base = String(process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
+    const defaultBase = process.env.AI_API_KEY
+      ? "https://api.openai.com/v1"
+      : "https://ai-gateway.vercel.sh/v1";
+    const base = String(process.env.AI_BASE_URL || defaultBase).replace(/\/+$/, "");
     let parsed;
     try { parsed = new URL(base); } catch { return json(res, 500, { error: "AI_BASE_URL is not a valid URL." }); }
     if (!["https:", "http:"].includes(parsed.protocol) || (parsed.protocol === "http:" && !["localhost", "127.0.0.1"].includes(parsed.hostname))) {
@@ -68,7 +76,7 @@ module.exports = async function coachHandler(req, res) {
     const response = await fetch(base + "/chat/completions", {
       method: "POST",
       headers: {
-        Authorization: "Bearer " + process.env.AI_API_KEY,
+        Authorization: "Bearer " + aiAuthToken,
         "Content-Type": "application/json",
         Accept: "application/json"
       },

@@ -59,7 +59,7 @@ The following matrix separates shipped code from optional service configuration 
 | Advanced DSA Intelligence | Implemented | Deterministic analytics and evidence-linked recommendations. |
 | Spaced Repetition | Implemented | SM-2 scheduling with due, upcoming and mastered filters. |
 | Problem Practice Timer | Implemented | Session stopwatch persists elapsed seconds when stopped; it does not auto-capture LeetCode submissions. |
-| AI DSA Coach | Implemented — provider setup required | Set server-side `AI_API_KEY` and `AI_MODEL`; optional saved profile/revision context requires separate per-request consent and displays evidence references. |
+| AI DSA Coach | Implemented — Vercel OIDC + free model | Uses Vercel deployment OIDC and the zero-priced `nvidia/nemotron-3.5-lightning-free` Gateway model by default; `AI_API_KEY` is optional for BYOK. Saved profile/revision context requires separate per-request consent and displays evidence references. |
 | Chrome Extension | Implemented | Manifest V3 quick capture; install locally as an unpacked extension. No Chrome Web Store publication is claimed. |
 | Company Preparation Kits | Implemented | Private user-curated company/role packs; no official employer question bank is bundled. |
 | Contest Intelligence | Implemented | LeetCode public contest data and Codeforces public rating history, subject to upstream availability and rate limits. |
@@ -276,7 +276,7 @@ The intelligence engine and Code Review Lab run in the browser. The Code Review 
 
 
 ### Advanced learning and community tools
-- **AI DSA Coach** — authenticated, consent-gated Socratic tutoring through an OpenAI-compatible provider. Requires server-side `AI_API_KEY` and `AI_MODEL`; optionally set `AI_BASE_URL`. No model key is exposed to the browser. By default, the coach uses the submitted prompt only; users may separately opt in per request to share the latest saved profile snapshot and/or up to five private revision entries, which are cited as evidence. It never executes or verifies code.
+- **AI DSA Coach** — authenticated, consent-gated Socratic tutoring through Vercel AI Gateway. Production uses Vercel OIDC (`VERCEL_OIDC_TOKEN`) and the zero-priced `nvidia/nemotron-3.5-lightning-free` model by default, so no provider API key is stored. `AI_API_KEY` is optional for BYOK/local development; `AI_MODEL` and `AI_BASE_URL` are configurable. No model credential is exposed to the browser. By default, the coach uses the submitted prompt only; users may separately opt in per request to share the latest saved profile snapshot and/or up to five private revision entries, which are cited as evidence. It never executes or verifies code.
 - **Private company preparation packs** — owner-scoped CRUD, version-checked updates, problem status tracking and JSON export. Packs are user-curated and are not represented as official employer question lists.
 - **Contest intelligence** — LeetCode public contest ranking/history and Codeforces public `user.rating` history, with transparent descriptive rating-change and volatility calculations.
 - **GitHub ownership verification** — temporary one-time challenge in the public GitHub profile bio, hashed server-side and expiring after 15 minutes. No GitHub OAuth or password is requested.
@@ -284,11 +284,11 @@ The intelligence engine and Code Review Lab run in the browser. The Code Review 
 - **Chrome Manifest V3 quick capture** — reads the current LeetCode problem title, canonical problem URL and best-effort difficulty when the user opens the extension, then opens the LeetMetric dashboard with a prefilled revision form. It does not scrape submission history or send page data to a third party.
 
 ### AI and extension configuration
-The AI Coach is disabled until these server-side environment variables are configured:
+The production AI Coach uses Vercel OIDC authentication (enabled in the Vercel project settings), so `VERCEL_OIDC_TOKEN` is injected at runtime and no standalone API key is needed. The default model, `nvidia/nemotron-3.5-lightning-free`, is listed at $0 input and output token pricing in the Vercel AI Gateway model catalogue. Free-model availability and provider rate limits can change. For local development or Bring Your Own Key (BYOK), configure these server-side variables:
 | Variable | Purpose |
 |---|---|
-| `AI_API_KEY` | Provider API key; server-side only. |
-| `AI_MODEL` | Model identifier supported by the provider. |
+| `AI_API_KEY` | Optional provider key for BYOK/local development; server-side only. Not required for Vercel OIDC. |
+| `AI_MODEL` | Model identifier supported by the configured endpoint; default: `nvidia/nemotron-3.5-lightning-free`. |
 | `AI_BASE_URL` | OpenAI-compatible API base URL. For Vercel AI Gateway use `https://ai-gateway.vercel.sh/v1`. |
 
 For the Chrome extension, open `chrome://extensions`, enable Developer mode, select **Load unpacked**, and choose the repository's `extension/` folder. It asks only for the active tab and scripting permission needed for the capture action. The extension currently targets the hosted LeetMetric dashboard URL; update `APP_URL` in `extension/popup.js` before using a different deployment.
@@ -328,8 +328,8 @@ npm run dev
 | `EMAIL_FROM` | Password recovery | Verified sender identity. |
 | `APP_URL` | Recommended | Canonical application URL. |
 | `PASTE_APP_URL` | Paste Vault handoff | Separate Paste Vault application origin. |
-| `AI_API_KEY` | Optional AI DSA Coach | Encrypted server-side Vercel AI Gateway or provider key; never expose it in browser code. |
-| `AI_MODEL` | Optional AI DSA Coach | Provider-qualified model ID supported by the configured endpoint, e.g. `google/gemini-3.5-flash-lite` for Vercel AI Gateway. |
+| `AI_API_KEY` | Optional AI DSA Coach | Encrypted server-side BYOK key; Vercel production uses OIDC and does not require this variable. |
+| `AI_MODEL` | Optional AI DSA Coach | Provider-qualified model ID; default: `nvidia/nemotron-3.5-lightning-free`. |
 | `AI_BASE_URL` | Optional AI DSA Coach | OpenAI-compatible base URL; Vercel AI Gateway: `https://ai-gateway.vercel.sh/v1`. |
 | `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST endpoint. |
 | `UPSTASH_REDIS_REST_TOKEN` | Optional | Server-side Upstash token. |
