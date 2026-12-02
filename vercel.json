@@ -137,6 +137,30 @@
       "destination": "/assets/images/preview.png"
     },
     {
+      "source": "/api/auth/signup",
+      "destination": "/api/auth?action=signup"
+    },
+    {
+      "source": "/api/auth/login",
+      "destination": "/api/auth?action=login"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "/api/auth?action=logout"
+    },
+    {
+      "source": "/api/auth/me",
+      "destination": "/api/auth?action=me"
+    },
+    {
+      "source": "/api/auth/forgot-password",
+      "destination": "/api/auth?action=forgot-password"
+    },
+    {
+      "source": "/api/auth/reset-password",
+      "destination": "/api/auth?action=reset-password"
+    },
+    {
       "source": "/api/user/profile",
       "destination": "/api/workspace?path=profile"
     },
