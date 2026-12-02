@@ -412,7 +412,8 @@ Please do not include secrets, personal account records, production data or unli
 
 ## Maintainer
 
-**Naitik Gupta**
+**Naitik Gupta**  
+Project maintainer · [GitHub profile](https://github.com/naitik2043)
 
 ## License
 

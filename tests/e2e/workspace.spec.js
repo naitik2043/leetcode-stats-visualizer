@@ -102,7 +102,7 @@ test("authenticated dashboard supports JSON, CSV and paged Code Vault exports", 
   });
 
   await page.goto("/dashboard.html");
-  await expect(page.locator("#welcome-name")).toHaveText("Welcome, Sample.");
+  await expect(page.locator("#welcome-name")).toHaveText(`Welcome, ${user.name}.`);
   await expect(page.locator("#welcome-email")).toHaveText(user.email);
   await expect(page.locator("#saved-username")).toHaveValue("sample_user");
 
