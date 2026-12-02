@@ -72,7 +72,7 @@
               <a href="/dashboard.html" ${active("/dashboard.html")}>Personal dashboard</a><a href="/dashboard.html#overview">Profile overview</a><a href="/dashboard.html#analytics">Analytics</a><a href="/dashboard.html#history">Progress history</a><a href="/dashboard.html#goals">Practice goals</a><a href="/dashboard.html#revision-queue">Revision queue</a><a href="/dashboard.html#planner">Planner</a><a href="/dashboard.html#share-card">Share card</a><a href="/dashboard.html#code-vault">Code Vault</a>
             </section>
             <section class="site-menu-group" aria-labelledby="menu-help-title"><h2 id="menu-help-title">Help & information</h2>
-              <a href="/about.html" ${active("/about.html")}>About LeetMetric</a><a href="/faq.html" ${active("/faq.html")}>FAQs</a><a href="/contact.html" ${active("/contact.html")}>Contact</a><a href="/privacy.html" ${active("/privacy.html")}>Privacy policy</a><a href="/terms.html" ${active("/terms.html")}>Terms of use</a><a href="https://github.com/naitik2043/leetcode-stats-visualizer" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+              <a href="/about.html" ${active("/about.html")}>About LeetMetric</a><a href="/faq.html" ${active("/faq.html")}>FAQs</a><a href="/contact.html" ${active("/contact.html")}>Contact</a><a href="/privacy.html" ${active("/privacy.html")}>Privacy policy</a><a href="/terms.html" ${active("/terms.html")}>Terms of use</a><a href="https://github.com/naitik2043/leetmetric" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
             </section>
           </div>
         </nav>
@@ -220,8 +220,8 @@
             <div class="footer-column footer-project">
               <h2>Project</h2>
               <p>Independent, privacy-conscious and transparent about what the data can — and cannot — tell you.</p>
-              <a href="https://github.com/naitik2043/leetcode-stats-visualizer" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
-              <a href="https://github.com/naitik2043/leetcode-stats-visualizer/issues" target="_blank" rel="noopener noreferrer">Report an issue <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/naitik2043/leetmetric" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/naitik2043/leetmetric/issues" target="_blank" rel="noopener noreferrer">Report an issue <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <div class="footer-bottom">

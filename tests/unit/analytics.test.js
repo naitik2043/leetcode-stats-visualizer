@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { normalizeSnapshotInput, utcDateKey, calculateGoalProgress } = require("../../server/analytics");
 
 test("normalizes public profile metrics and recomputes unique solved total", () => {
-  const value = normalizeSnapshotInput("Naitik_Gupta", {
+  const value = normalizeSnapshotInput("sample_user", {
     solved: { easy: 20, medium: 30, hard: 10 },
     totalQuestions: { easy: 900, medium: 1800, hard: 700 },
     acceptedTotal: 60,
@@ -12,7 +12,7 @@ test("normalizes public profile metrics and recomputes unique solved total", () 
   });
   assert.equal(value.totalSolved, 60);
   assert.equal(value.acceptanceRate, 50);
-  assert.equal(value.usernameKey, "naitik_gupta");
+  assert.equal(value.usernameKey, "sample_user");
 });
 
 test("rejects invalid usernames and invalid counters", () => {

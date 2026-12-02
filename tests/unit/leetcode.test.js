@@ -10,7 +10,7 @@ const {
 } = require("../../server/leetcode");
 
 test("validates the public LeetCode username format", () => {
-  assert.equal(USERNAME_PATTERN.test("Naitik_Gupta"), true);
+  assert.equal(USERNAME_PATTERN.test("sample_user"), true);
   assert.equal(USERNAME_PATTERN.test("coder-42"), true);
   assert.equal(USERNAME_PATTERN.test("invalid username"), false);
   assert.equal(USERNAME_PATTERN.test(""), false);

@@ -160,7 +160,7 @@ test("tablet navigation uses the compact menu instead of squeezing desktop links
 });
 
 test("authenticated users get an accessible profile menu with settings and sign out", async ({ page }) => {
-  const user = { id: "account-menu-user", name: "Naitik Gupta", email: "naitik@example.test", leetcodeUsername: "naitik_gupta" };
+  const user = { id: "account-menu-user", name: "Sample Developer", email: "developer@example.test", leetcodeUsername: "sample_user" };
   let logoutCalls = 0;
   await page.route("**/api/auth/me", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ user }) }));
   await page.route("**/api/auth/logout", (route) => {
@@ -168,9 +168,9 @@ test("authenticated users get an accessible profile menu with settings and sign 
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.goto("/");
-  const profileButton = page.getByRole("button", { name: "Open account menu for Naitik Gupta" });
+  const profileButton = page.getByRole("button", { name: "Open account menu for Sample Developer" });
   await expect(profileButton).toBeVisible();
-  await expect(profileButton.locator(".account-avatar")).toHaveText("NG");
+  await expect(profileButton.locator(".account-avatar")).toHaveText("SD");
   await profileButton.click();
   const panel = page.locator("#account-menu-panel");
   await expect(panel).toBeVisible();

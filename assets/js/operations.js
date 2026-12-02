@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const HISTORY_URL = "https://raw.githubusercontent.com/naitik2043/leetcode-stats-visualizer/ops-metrics/docs/ops-history.json";
-  const ISSUES_URL = "https://api.github.com/repos/naitik2043/leetcode-stats-visualizer/issues?state=open&labels=ops-alert&per_page=5";
+  const HISTORY_URL = "https://raw.githubusercontent.com/naitik2043/leetmetric/ops-metrics/docs/ops-history.json";
+  const ISSUES_URL = "https://api.github.com/repos/naitik2043/leetmetric/issues?state=open&labels=ops-alert&per_page=5";
   const DAY_MS = 86400000;
   const dateOf = (v) => { const d = new Date(v); return Number.isFinite(d.getTime()) ? d : null; };
   const setText = (id, value) => { const element=$(id); if(element) element.textContent=String(value); };

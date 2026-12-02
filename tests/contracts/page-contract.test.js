@@ -71,12 +71,22 @@ test("all labels with a for attribute target a control on the same page", () => 
   }
 });
 
-test("public and dashboard profile lookups use a neutral username example", () => {
-  const homepage = fs.readFileSync(path.join(pagesRoot, "index.html"), "utf8");
-  const dashboard = fs.readFileSync(path.join(pagesRoot, "dashboard.html"), "utf8");
-  assert.ok(homepage.includes('placeholder="e.g. leetcode_username"'));
-  assert.ok(dashboard.includes('placeholder="e.g. leetcode_username"'));
-  assert.doesNotMatch(homepage + dashboard, /Naitik_Gupta/);
+test("profile lookup forms use a neutral example without account-specific defaults", () => {
+  const lookupForms = [
+    ["index.html", "user-input"],
+    ["dashboard.html", "user-input"],
+    ["readiness.html", "readiness-username"],
+    ["reports.html", "report-username"],
+    ["roadmap.html", "roadmap-username"]
+  ];
+
+  for (const [filename, inputId] of lookupForms) {
+    const source = fs.readFileSync(path.join(pagesRoot, filename), "utf8");
+    const inputLine = source.split(String.fromCharCode(10)).find((line) => line.includes(`id="${inputId}"`));
+    assert.ok(inputLine, filename + " exposes its profile lookup input");
+    assert.ok(inputLine.includes('placeholder="e.g. leetcode_username"'), filename + " uses a neutral example");
+    assert.equal(inputLine.toLowerCase().includes("value="), false, filename + " must not prefill a profile username");
+  }
 });
 
 test("dashboard revision workflow exposes spaced-repetition filters and practice timer", () => {

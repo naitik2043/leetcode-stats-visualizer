@@ -25,7 +25,7 @@ test("snapshot evidence contains only selected saved profile metrics and a sourc
       solved: { easy: 40, medium: 60, hard: 20 },
       acceptedTotal: 150, submissionTotal: 240, acceptanceRate: 62.5,
       passwordHash: "must-not-appear"
-    }, [], "naitik"
+    }, [], "test-user-123"
   );
   assert.equal(bundle.sources.length, 1);
   assert.equal(bundle.sources[0].reference, "S1");
@@ -43,7 +43,7 @@ test("revision evidence is bounded, attributed and treats notes as user-authored
     userId: "must-not-be-exported"
   }));
   const bundle = buildCoachContextEvidence(
-    normalizeCoachContextSelection({ includeRevisionNotes: true }), null, revisions, "naitik"
+    normalizeCoachContextSelection({ includeRevisionNotes: true }), null, revisions, "test-user-123"
   );
   assert.equal(bundle.sources.length, MAX_REVISION_ITEMS);
   assert.equal(bundle.sources[0].reference, "R1");
@@ -55,7 +55,7 @@ test("revision evidence is bounded, attributed and treats notes as user-authored
 test("selected context reports missing records without inventing evidence", () => {
   const bundle = buildCoachContextEvidence(
     normalizeCoachContextSelection({ includeLatestSnapshot: true, includeRevisionNotes: true }),
-    null, [], "naitik"
+    null, [], "test-user-123"
   );
   assert.deepEqual(bundle.sources, []);
   assert.equal(bundle.notices.length, 2);

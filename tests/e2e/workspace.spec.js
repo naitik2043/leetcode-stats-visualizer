@@ -21,7 +21,7 @@ function sampleProfile() {
 
 test("authenticated dashboard supports JSON, CSV and paged Code Vault exports", async ({ page }) => {
   const user = {
-    id: "user-123", name: "Naitik", email: "naitik@example.test",
+    id: "test-user-123", name: "Sample Developer", email: "developer@example.test",
     leetcodeUsername: "sample_user", createdAt: "2026-01-01T00:00:00.000Z"
   };
   let chunkRequests = 0;
@@ -102,7 +102,7 @@ test("authenticated dashboard supports JSON, CSV and paged Code Vault exports", 
   });
 
   await page.goto("/dashboard.html");
-  await expect(page.locator("#welcome-name")).toHaveText("Welcome, Naitik.");
+  await expect(page.locator("#welcome-name")).toHaveText("Welcome, Sample.");
   await expect(page.locator("#welcome-email")).toHaveText(user.email);
   await expect(page.locator("#saved-username")).toHaveValue("sample_user");
 

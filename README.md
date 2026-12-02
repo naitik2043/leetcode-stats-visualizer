@@ -412,7 +412,7 @@ Please do not include secrets, personal account records, production data or unli
 
 ## Maintainer
 
-**Naitik Gupta** · [@naitik2043](https://github.com/naitik2043)
+**Naitik Gupta**
 
 ## License
 
