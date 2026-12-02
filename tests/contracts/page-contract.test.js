@@ -113,6 +113,15 @@ test("new product pages, API rewrites and browser extension files are present", 
   assert.match(coachApi, /AI_API_KEY/);
   assert.match(coachApi, /rateLimitShared/);
   assert.match(coachApi, /aiProviderConsent !== true/);
+  assert.match(coachApi, /savedContextConsent !== true/);
+  assert.match(coachApi, /userId: user\._id, usernameKey/);
+  assert.match(coachApi, /buildCoachContextEvidence/);
+  const coachContext = fs.readFileSync(path.join(root, "server/coach-context.js"), "utf8");
+  assert.match(coachContext, /MAX_REVISION_ITEMS = 5/);
+  assert.match(coachContext, /User-authored note/);
+  const coachPage = fs.readFileSync(path.join(pagesRoot, "coach.html"), "utf8");
+  assert.match(coachPage, /coach-context-consent/);
+  assert.match(coachPage, /coach-context-snapshot/);
   const dashboardAuth = fs.readFileSync(path.join(root, "assets/js/dashboard.js"), "utf8");
   assert.match(dashboardAuth, /initialReturnPath = window.location.pathname \+ window.location.search/);
   assert.match(dashboardAuth, /searchParams.set\("next", next/);
