@@ -15,6 +15,24 @@ test("AI DSA Coach exposes guided prompt controls and explicit provider consent"
   await expect(page.locator("#coach-question")).toBeVisible();
   await expect(page.locator("#coach-code")).toBeVisible();
   await expect(page.locator("#coach-consent")).toBeVisible();
+  await expect(page.locator("#coach-context-snapshot")).toBeVisible();
+  await expect(page.locator("#coach-context-revisions")).toBeVisible();
+  await expect(page.locator("#coach-context-consent")).toBeVisible();
+});
+
+test("AI DSA Coach requires separate consent before selected private context is submitted", async ({ page }) => {
+  await interceptPrivateApis(page);
+  let coachRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/coach") coachRequests += 1;
+  });
+  await page.goto("/coach.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#coach-question").fill("Explain how a monotonic stack solves next greater element.");
+  await page.locator("#coach-consent").check();
+  await page.locator("#coach-context-snapshot").check();
+  await page.locator("#coach-submit").click();
+  await expect(page.locator("#coach-status")).toContainText("Separately consent");
+  expect(coachRequests).toBe(0);
 });
 
 test("company preparation workspace exposes pack builder and problem entry", async ({ page }) => {
