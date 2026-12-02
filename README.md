@@ -42,8 +42,8 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 | Interview readiness | `/readiness.html` | Combine observable DSA signals with a user-entered preparation self-assessment. |
 | Mock interview | `/mock-interview.html` | Practice timed original DSA prompts and record structured reasoning and self-review. |
 | Progress reports | `/reports.html` | Preview and export private progress data as JSON, CSV or print-friendly reports. |
-| Developer profile | `/developer-profile.html` | View public LeetCode, Codeforces and GitHub profile signals together. |
-| AI DSA Coach | `/coach.html` | Get authenticated, provider-configured hints, debugging guidance and complexity explanations. |
+| Developer profile | `/developer-profile.html` | View public LeetCode, Codeforces and GitHub signals together, including Codeforces rating history and bounded GitHub repository/language summaries. |
+| AI DSA Coach | `/coach.html` | Get authenticated hints, debugging guidance and complexity explanations. Latest saved profile metrics and up to five private revision entries can be included only through separate per-request consent; responses cite selected evidence. |
 | Company prep kits | `/company-prep.html` | Create private role/company problem packs and track individual progress. |
 | Contest intelligence | `/contest-intelligence.html` | Analyze LeetCode and Codeforces rating history and contest trends. |
 | Verified community | `/community.html` | Verify GitHub profile ownership and optionally publish to a minimal leaderboard. |
@@ -51,6 +51,8 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 | Features / FAQ | `/features.html`, `/faq.html` | Review shipped capabilities, boundaries and common questions. |
 
 ## Product capabilities
+
+Release procedure: see [docs/RELEASE-RUNBOOK.md](docs/RELEASE-RUNBOOK.md). Source pushes and CI validation are not production-release approval; Git-triggered Vercel deployment is disabled for the active feature branch until a release is explicitly requested.
 
 ### Public LeetCode analytics
 - Solved totals and Easy / Medium / Hard distribution.
@@ -73,6 +75,7 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 
 ### Learning and interview tools
 - A shared, deterministic intelligence engine for normalized data, UTC activity windows, practice signals and recommendations.
+- Optional AI Coach context grounding from the latest saved public-profile snapshot and/or up to five recently updated private revision entries, with separate saved-data consent, exact evidence references and a visible AI-generated label. Context is off by default.
 - An equal-weight practice foundation index covering problem volume, difficulty balance, topic breadth and recent consistency.
 - Evidence-linked recommendations and lower solved-count topic candidates.
 - Personalized 7-, 30- and 90-day editable roadmap generation, with local progress and account synchronization.
