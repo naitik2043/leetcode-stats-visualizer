@@ -289,7 +289,7 @@ The AI Coach is disabled until these server-side environment variables are confi
 |---|---|
 | `AI_API_KEY` | Provider API key; server-side only. |
 | `AI_MODEL` | Model identifier supported by the provider. |
-| `AI_BASE_URL` | Optional OpenAI-compatible API base URL; defaults to `https://api.openai.com/v1`. |
+| `AI_BASE_URL` | OpenAI-compatible API base URL. For Vercel AI Gateway use `https://ai-gateway.vercel.sh/v1`. |
 
 For the Chrome extension, open `chrome://extensions`, enable Developer mode, select **Load unpacked**, and choose the repository's `extension/` folder. It asks only for the active tab and scripting permission needed for the capture action. The extension currently targets the hosted LeetMetric dashboard URL; update `APP_URL` in `extension/popup.js` before using a different deployment.
 
@@ -328,6 +328,9 @@ npm run dev
 | `EMAIL_FROM` | Password recovery | Verified sender identity. |
 | `APP_URL` | Recommended | Canonical application URL. |
 | `PASTE_APP_URL` | Paste Vault handoff | Separate Paste Vault application origin. |
+| `AI_API_KEY` | Optional AI DSA Coach | Encrypted server-side Vercel AI Gateway or provider key; never expose it in browser code. |
+| `AI_MODEL` | Optional AI DSA Coach | Provider-qualified model ID supported by the configured endpoint, e.g. `google/gemini-3.5-flash-lite` for Vercel AI Gateway. |
+| `AI_BASE_URL` | Optional AI DSA Coach | OpenAI-compatible base URL; Vercel AI Gateway: `https://ai-gateway.vercel.sh/v1`. |
 | `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST endpoint. |
 | `UPSTASH_REDIS_REST_TOKEN` | Optional | Server-side Upstash token. |
 
