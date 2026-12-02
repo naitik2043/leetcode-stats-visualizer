@@ -117,7 +117,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [ ] Migrate the static frontend to React + Vite in incremental route-sized steps after parity tests exist.
 - [x] Evaluate an Express service: retain the current Vercel serverless API because the product has no separate API runtime or background-job requirement that justifies another deployment surface.
 - [ ] Add API versioning and shared service contracts before introducing multiple frontends; there is currently one static frontend and one serverless API surface.
-- [x] Keep deployment and production release steps explicit. A release runbook documents the branch/PR sequence, CI gates, environment checks, manual promotion and rollback; Git-triggered Vercel deployment is disabled for the active feature branch until the release is explicitly approved.
+- [x] Keep deployment and production release steps explicit. A release runbook documents the completed PR #12 → PR #13 merge sequence, CI gates, environment checks, manual promotion and rollback; Git-triggered Vercel deployments remain disabled for main and both feature branches until the production release is explicitly approved.
 
 ## Deliberately deferred until prerequisites are met
 
