@@ -1,4 +1,5 @@
 const API_BASE = (window.LEETMETRIC_CONFIG && window.LEETMETRIC_CONFIG.apiBase) || "/api";
+const DEFAULT_PROFILE_USERNAME = ""; // Keep public lookup neutral; users select the profile to inspect.
 const $ = (selector) => document.querySelector(selector);
 const form = $("#lookup");
 const input = $("#user-input");
@@ -170,7 +171,7 @@ async function fetchStats(username) {
 if (form && input && searchButton && statusBox) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const username = input.value.trim();
+    const username = input.value.trim() || DEFAULT_PROFILE_USERNAME;
 
     if (!/^[a-zA-Z0-9_-]{1,30}$/.test(username)) {
       setStatus("Enter a valid LeetCode username (letters, numbers, underscores or hyphens).", "error");

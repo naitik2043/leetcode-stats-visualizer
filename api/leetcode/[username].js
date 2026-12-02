@@ -81,7 +81,7 @@ async function requestLeetCode(query, username) {
       "content-type": "application/json",
       accept: "application/json",
       referer: "https://leetcode.com/",
-      "user-agent": "LeetMetric/1.2 (+https://github.com/naitik2043/leetmetric)"
+      "user-agent": "LeetMetric/1.3 (+https://github.com/naitik2043/leetmetric)"
     },
     body: JSON.stringify({ query, variables: { username } }),
     signal: AbortSignal.timeout(10000)
