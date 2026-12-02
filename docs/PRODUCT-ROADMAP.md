@@ -73,6 +73,7 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - Codeforces API calls are subject to the platform’s documented request-frequency limit; the serverless adapter adds per-instance pacing and caching, but cannot guarantee a global request schedule across separate serverless instances. GitHub public REST requests are subject to unauthenticated rate limits.
 - GitHub language and star totals use a bounded recent repository sample (up to 100 owner repositories), not all repositories.
 - Codeforces/GitHub username lookups do not prove that those profiles belong to the same person as the LeetCode profile. Codeforces contest history is capped to the latest 100 rating updates; GitHub language/star totals use up to 100 owner repositories and are explicitly sample-based.
+- AI Coach saved context is opt-in per category and per request. It includes only the latest saved snapshot and/or up to five recently updated private revision records for the saved LeetCode handle. User-authored revision notes are untrusted prompt data and may contain personal text; the UI requires separate consent before provider transmission. Codeforces contest history is capped to the latest 100 rating updates; GitHub language/star totals use up to 100 owner repositories and are explicitly sample-based.
 - The Paste Vault integration requires PASTE_APP_URL, shared MongoDB configuration and its own deployment.
 
 ## Planned work
@@ -97,8 +98,8 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 
 ### P2 — AI-assisted learning and interview preparation
 - [x] Add an authenticated, consent-gated server-side AI DSA Coach with configurable OpenAI-compatible provider and Socratic hints. It responds to explicit user prompts and does not automatically read private analytics or revisions.
-- [ ] Add an optional, separately consented context-sharing layer that grounds coach suggestions in selected saved analytics/revision notes and cites the exact metrics used.
-- [ ] Add AI explanations with citations to exact stored metrics and a clear AI-generated label; the current coach provides prompt-driven explanations without automatic account-data grounding.
+- [x] Add optional, separately consented context-sharing that uses only the selected latest saved profile snapshot and/or up to five recent private revision entries, with exact evidence references and an AI-generated label. Unselected record types are not queried or sent.
+- [x] Add AI explanations with citations to the exact selected stored snapshot/revision references and a visible AI-generated label; the feature distinguishes public-profile snapshot metrics from user-reported revision fields.
 - [ ] Add verified problem test execution in an isolated sandbox; requires separately provisioned sandbox infrastructure and must never run untrusted code in the main API process.
 - [x] Add timed browser-local mock interview practice with original prompts, structured answer notes, a deterministic self-review rubric, recent-session history and JSON export. This does not claim AI evaluation.
 - [x] Add private user-curated company/role preparation packs with problem status tracking and export. These are not official employer question banks.
@@ -117,6 +118,18 @@ This roadmap is the source of truth for shipped and planned work. A capability i
 - [x] Evaluate an Express service: retain the current Vercel serverless API because the product has no separate API runtime or background-job requirement that justifies another deployment surface.
 - [ ] Add API versioning and shared service contracts before introducing multiple frontends; there is currently one static frontend and one serverless API surface.
 - [x] Keep deployment and production release steps explicit. A release runbook documents the branch/PR sequence, CI gates, environment checks, manual promotion and rollback; Git-triggered Vercel deployment is disabled for the active feature branch until the release is explicitly approved.
+
+## Deliberately deferred until prerequisites are met
+
+These items remain unchecked on purpose. They are not represented as shipped because the repository does not yet have the required external data rights, isolated infrastructure, approved visual baselines or product controls.
+
+- **Visual pixel-diff regression:** existing Playwright screenshots are review artifacts, not manually approved browser/OS-specific baselines. Add pixel diffs only after maintainers review and commit deterministic baselines for the supported CI browser and viewport matrix.
+- **Untrusted-code execution:** do not execute submitted code in a Vercel function or the application database/API runtime. This requires a separately provisioned isolated execution service with per-run CPU/memory/time limits, network egress restrictions, disposable filesystems, queue controls and abuse monitoring.
+- **Official company question banks:** company preparation packs are user-curated. Do not ingest or redistribute employer interview banks until a licensed or otherwise reliable source and its reuse terms are documented.
+- **Additional coding platforms:** CodeChef, AtCoder and GeeksforGeeks integrations remain deferred until a stable, permitted data contract and acceptable rate-limit policy are verified. Avoid scraping private/internal endpoints or presenting community proxies as official sources.
+- **Social features:** public challenges, posts, comments and direct messages require user reporting, moderation queues, block/mute controls, abuse response ownership and retention rules. The current opt-in verified leaderboard is intentionally read-only.
+- **Frontend framework migration:** keep the existing static HTML/CSS/JavaScript architecture until route-by-route parity tests and a migration plan exist. A framework rewrite is not a quality improvement by itself.
+- **API versioning:** introduce versioned endpoints and shared contracts when a second frontend/client or a compatibility requirement exists; today there is one first-party static frontend.
 
 ## Release acceptance checklist
 
