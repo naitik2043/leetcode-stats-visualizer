@@ -74,8 +74,8 @@ test("all labels with a for attribute target a control on the same page", () => 
 test("public and dashboard profile lookups use a neutral username example", () => {
   const homepage = fs.readFileSync(path.join(pagesRoot, "index.html"), "utf8");
   const dashboard = fs.readFileSync(path.join(pagesRoot, "dashboard.html"), "utf8");
-  assert.match(homepage, /placeholder="e\\.g\\. leetcode_username"/);
-  assert.match(dashboard, /placeholder="e\\.g\\. leetcode_username"/);
+  assert.ok(homepage.includes('placeholder="e.g. leetcode_username"'));
+  assert.ok(dashboard.includes('placeholder="e.g. leetcode_username"'));
   assert.doesNotMatch(homepage + dashboard, /Naitik_Gupta/);
 });
 
