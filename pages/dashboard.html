@@ -358,6 +358,7 @@
         <p class="section-support">Record problems to revisit and the reason they were difficult. Your queue is private to your account.</p>
       </div>
       <article class="workspace-card">
+        <div id="revision-intelligence" class="revision-intelligence" aria-live="polite"></div>
         <form id="revision-form" class="revision-form">
           <div class="revision-field revision-field-wide">
             <label for="revision-title">PROBLEM TITLE</label>
@@ -407,12 +408,20 @@
         <div id="revision-status" class="feature-status" role="status" aria-live="polite"></div>
         <div class="revision-queue-heading">
           <h3>Your saved revisions</h3>
-          <span id="revision-count" class="workspace-data-tag">0 ITEMS</span>
+          <div class="revision-queue-tools">
+            <span id="revision-count" class="workspace-data-tag">0 DUE · 0 ITEMS</span>
+            <div class="revision-filter-group" role="group" aria-label="Filter revision queue">
+              <button type="button" data-revision-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-revision-filter="due" aria-pressed="false">Due</button>
+              <button type="button" data-revision-filter="upcoming" aria-pressed="false">Upcoming</button>
+              <button type="button" data-revision-filter="mastered" aria-pressed="false">Mastered</button>
+            </div>
+          </div>
         </div>
         <div id="revision-list" class="revision-list">
           <p class="workspace-empty-state">Sign in and save a preferred profile to start your private revision queue.</p>
         </div>
-        <p class="workspace-card-footnote">LeetMetric stores the title, optional LeetCode problem link, topic, difficulty, revision category, notes, and optional attempts/time values you record yourself. These are not inferred from LeetCode private submissions or source code.</p>
+        <p class="workspace-card-footnote">Review ratings use an SM-2 spaced-repetition schedule. Rate recall after revisiting a problem to schedule the next review. The built-in timer records elapsed seconds for the current dashboard session and saves them when stopped; manual attempt/time fields remain user-entered and are never inferred from private LeetCode submissions.</p>
       </article>
     </section>
 
@@ -525,6 +534,7 @@
   <script src="/assets/js/dashboard-v2.js" defer></script>
   <script src="/assets/js/dashboard-features.js" defer></script>
   <script src="/assets/js/dashboard-extras.js" defer></script>
+  <script src="/assets/js/intelligence-engine.js" defer></script>
   <script src="/assets/js/dashboard-revisions.js" defer></script>
   <script src="/assets/js/dashboard-account.js" defer></script>
   <script src="/assets/js/dashboard-paste.js" defer></script>

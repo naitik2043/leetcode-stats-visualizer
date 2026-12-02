@@ -39,3 +39,34 @@
   .revision-item-top { flex-direction: column; }
   .revision-status-control { width: 100%; flex: 1 1 auto; }
 }
+
+
+/* Review scheduling and per-problem practice timer */
+.revision-queue-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.revision-filter-group { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--page-line); border-radius: 8px; background: var(--surface-inset); }
+.revision-filter-group button { min-height: 28px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--copy-muted); font: 700 8px var(--page-font); cursor: pointer; }
+.revision-filter-group button[aria-pressed="true"] { background: var(--surface-raised); color: var(--page-accent); box-shadow: 0 0 0 1px var(--page-line); }
+.revision-badge-due { background: color-mix(in srgb, #d36f6f 16%, transparent); color: #e28a8a; }
+.revision-practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 12px; }
+.revision-timer-button { min-height: 30px; padding: 0 10px; border: 1px solid var(--page-line); border-radius: 7px; background: var(--surface-raised); color: var(--page-accent); font: 700 9px var(--page-font); cursor: pointer; }
+.revision-timer-button:hover { border-color: var(--page-accent); }
+.revision-timer-display { color: var(--text); font: 11px var(--page-mono); font-variant-numeric: tabular-nums; }
+.revision-rating-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.revision-rating-controls::before { content: "RECALL"; margin-right: 2px; color: var(--copy-soft); font: 8px var(--page-mono); letter-spacing: .6px; }
+.revision-rating-button { min-height: 27px; padding: 0 9px; border: 1px solid var(--page-line); border-radius: 6px; background: transparent; color: var(--copy-muted); font: 700 8px var(--page-font); cursor: pointer; }
+.revision-rating-button:hover, .revision-rating-button:focus-visible { border-color: var(--page-accent); color: var(--page-accent); }
+@media (max-width: 760px) { .revision-queue-heading { align-items: flex-start; flex-direction: column; } .revision-queue-tools { width: 100%; justify-content: flex-start; } }
+@media (max-width: 480px) { .revision-queue-tools { align-items: flex-start; flex-direction: column; } .revision-filter-group { width: 100%; } .revision-filter-group button { flex: 1; } }
+
+
+/* Private revision-derived performance signals */
+.revision-intelligence { margin: 4px 0 18px; padding: 14px; border: 1px solid var(--page-line); border-radius: 10px; background: color-mix(in srgb, var(--surface-inset) 76%, transparent); }
+.revision-intelligence-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.revision-insight-card { display: grid; gap: 7px; min-width: 0; padding: 10px; border: 1px solid var(--page-line); border-radius: 8px; background: var(--surface-raised); }
+.revision-insight-label { color: var(--copy-soft); font: 8px var(--page-mono); letter-spacing: .5px; }
+.revision-insight-value { color: var(--text); font: 700 17px var(--page-font); overflow-wrap: anywhere; }
+.revision-intelligence-details { display: grid; gap: 5px; margin-top: 10px; }
+.revision-intelligence-details p { margin: 0; color: var(--copy-muted); font-size: 9px; line-height: 1.6; }
+.revision-intelligence-details .revision-insight-recommendation { color: var(--page-accent); }
+.revision-intelligence-details .revision-insight-disclaimer { color: var(--copy-soft); font-size: 8px; }
+@media (max-width: 600px) { .revision-intelligence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -137,3 +137,21 @@ test("summarizes only user-recorded attempt and time signals", () => {
   assert.equal(result.behavior.totalTimeSpentMinutes, 32);
   assert.equal(result.behavior.averageTimeSpentMinutes, 16);
 });
+
+test("analyzes private revision history without treating journal records as public profile facts", () => {
+  const result = intelligence.analyzeRevisionHistory([
+    { title: "Two Sum", topic: "Arrays", status: "queued", nextReviewAt: "2026-11-30T00:00:00.000Z", mistakeType: "edge-cases", attemptsBeforeAccepted: 1, timeSpentMinutes: 12, timeSpentSeconds: 95, lastReviewQuality: 4 },
+    { title: "3Sum", topic: "Arrays", status: "reviewing", nextReviewAt: "2026-12-05T00:00:00.000Z", mistakeType: "edge-cases", attemptsBeforeAccepted: 3, timeSpentMinutes: 24, timeSpentSeconds: 180, lastReviewQuality: 2 },
+    { title: "Coin Change", topic: "Dynamic Programming", status: "mastered", nextReviewAt: "2026-12-10T00:00:00.000Z", mistakeType: "complexity", attemptsBeforeAccepted: 2 }
+  ], { now: "2026-12-02T00:00:00.000Z" });
+
+  assert.deepEqual(result.counts, { total: 3, due: 1, upcoming: 1, mastered: 1, unscheduled: 0 });
+  assert.equal(result.topMistake.type, "edge-cases");
+  assert.equal(result.topicSignals[0].topic, "Arrays");
+  assert.equal(result.behavior.attemptRecords, 3);
+  assert.equal(result.behavior.averageAttemptsBeforeAccepted, 2);
+  assert.equal(result.behavior.firstAttemptRate, 33.3);
+  assert.equal(result.behavior.trackedSeconds, 275);
+  assert.equal(result.behavior.latestRatingSuccessRate, 50);
+  assert.match(result.disclaimer, /not a complete LeetCode submission history/);
+});

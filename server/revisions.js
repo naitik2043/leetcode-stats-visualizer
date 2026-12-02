@@ -3,6 +3,7 @@ const MISTAKE_TYPES = new Set([
   "pattern-recognition", "edge-cases", "complexity", "implementation", "recall", "other"
 ]);
 const REVISION_STATUSES = new Set(["queued", "reviewing", "mastered"]);
+const { scheduleReview } = require("./spaced-repetition");
 
 function invalid(message) {
   const error = new Error(message);
@@ -43,6 +44,7 @@ function normalizeRevisionCreate(body = {}) {
   const mistakeType = typeof body.mistakeType === "string" ? body.mistakeType : "other";
   const attemptsBeforeAccepted = normalizeOptionalInteger(body.attemptsBeforeAccepted, "Attempts before accepted", 1, 100);
   const timeSpentMinutes = normalizeOptionalInteger(body.timeSpentMinutes, "Time spent", 1, 600);
+  const timeSpentSeconds = normalizeOptionalInteger(body.timeSpentSeconds, "Timer seconds", 0, 36000);
   const notes = typeof body.notes === "string" ? body.notes.trim() : "";
 
   if (title.length < 2 || title.length > 120) throw invalid("Problem title must be between 2 and 120 characters.");
@@ -59,11 +61,12 @@ function normalizeRevisionCreate(body = {}) {
     mistakeType,
     attemptsBeforeAccepted,
     timeSpentMinutes,
+    timeSpentSeconds: timeSpentSeconds ?? 0,
     notes
   };
 }
 
-function normalizeRevisionUpdate(body = {}) {
+function normalizeRevisionUpdate(body = {}, current = {}, options = {}) {
   const update = {};
   if (Object.prototype.hasOwnProperty.call(body, "title")) {
     const title = typeof body.title === "string" ? body.title.trim() : "";
@@ -86,6 +89,9 @@ function normalizeRevisionUpdate(body = {}) {
   if (Object.prototype.hasOwnProperty.call(body, "timeSpentMinutes")) {
     update.timeSpentMinutes = normalizeOptionalInteger(body.timeSpentMinutes, "Time spent", 1, 600);
   }
+  if (Object.prototype.hasOwnProperty.call(body, "timeSpentSeconds")) {
+    update.timeSpentSeconds = normalizeOptionalInteger(body.timeSpentSeconds, "Timer seconds", 0, 36000);
+  }
   if (Object.prototype.hasOwnProperty.call(body, "mistakeType")) {
     if (!MISTAKE_TYPES.has(body.mistakeType)) throw invalid("Choose a valid revision category.");
     update.mistakeType = body.mistakeType;
@@ -99,6 +105,13 @@ function normalizeRevisionUpdate(body = {}) {
     if (!REVISION_STATUSES.has(body.status)) throw invalid("Choose a valid revision status.");
     update.status = body.status;
     update.reviewedAt = body.status === "mastered" ? new Date() : null;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "reviewQuality")) {
+    try {
+      Object.assign(update, scheduleReview(current, body.reviewQuality, options.now || new Date()));
+    } catch (error) {
+      throw invalid(error.message || "Choose a valid review quality.");
+    }
   }
   if (Object.keys(update).length === 0) throw invalid("Provide at least one supported field to update.");
   return update;

@@ -113,6 +113,103 @@
     };
   }
 
+  function analyzeRevisionHistory(revisions, options) {
+    const items = Array.isArray(revisions) ? revisions : [];
+    const now = options && options.now ? new Date(options.now) : new Date();
+    const counts = { total: items.length, due: 0, upcoming: 0, mastered: 0, unscheduled: 0 };
+    const mistakeCounts = new Map();
+    const topicMap = new Map();
+    const attempts = [];
+    const manualMinutes = [];
+    const timerSeconds = [];
+    const ratedReviews = [];
+
+    items.forEach((item) => {
+      if (!item || typeof item !== "object") return;
+      const status = typeof item.status === "string" ? item.status : "queued";
+      const nextReview = item.nextReviewAt || item.createdAt;
+      const nextTime = nextReview ? new Date(nextReview).getTime() : NaN;
+      let state = "unscheduled";
+      if (status === "mastered") state = "mastered";
+      else if (Number.isFinite(nextTime)) state = nextTime <= now.getTime() ? "due" : "upcoming";
+      counts[state] += 1;
+
+      const mistake = typeof item.mistakeType === "string" ? item.mistakeType : "other";
+      mistakeCounts.set(mistake, (mistakeCounts.get(mistake) || 0) + 1);
+      const topic = typeof item.topic === "string" ? item.topic.trim() : "";
+      if (topic) {
+        if (!topicMap.has(topic)) topicMap.set(topic, { topic, records: 0, due: 0, mastered: 0 });
+        const group = topicMap.get(topic);
+        group.records += 1;
+        if (state === "due") group.due += 1;
+        if (state === "mastered") group.mastered += 1;
+      }
+      const attemptCount = Number(item.attemptsBeforeAccepted);
+      if (Number.isSafeInteger(attemptCount) && attemptCount >= 1 && attemptCount <= 100) attempts.push(attemptCount);
+      const manualTime = Number(item.timeSpentMinutes);
+      if (Number.isSafeInteger(manualTime) && manualTime >= 1 && manualTime <= 600) manualMinutes.push(manualTime);
+      const trackedTime = Number(item.timeSpentSeconds);
+      if (Number.isSafeInteger(trackedTime) && trackedTime > 0 && trackedTime <= 36000) timerSeconds.push(trackedTime);
+      const quality = Number(item.lastReviewQuality);
+      if (Number.isSafeInteger(quality) && quality >= 0 && quality <= 5) ratedReviews.push(quality);
+    });
+
+    const rankedMistakes = [...mistakeCounts.entries()]
+      .map(([type, count]) => ({ type, count }))
+      .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type));
+    const topicSignals = [...topicMap.values()]
+      .sort((a, b) => b.due - a.due || b.records - a.records || a.topic.localeCompare(b.topic))
+      .slice(0, 5);
+    const totalAttempts = attempts.reduce((sum, value) => sum + value, 0);
+    const totalManualMinutes = manualMinutes.reduce((sum, value) => sum + value, 0);
+    const totalTimerSeconds = timerSeconds.reduce((sum, value) => sum + value, 0);
+    const successfulRatings = ratedReviews.filter((quality) => quality >= 3).length;
+    const recommendations = [];
+
+    if (counts.due > 0) {
+      recommendations.push({
+        title: "Clear your due review queue",
+        detail: "Revisit due problems before adding more new problems.",
+        evidence: counts.due + " private revision item(s) are scheduled for review."
+      });
+    }
+    if (rankedMistakes.length) {
+      recommendations.push({
+        title: "Watch your recurring mistake pattern",
+        detail: "Use your notes to write a prevention checklist for the most frequently recorded mistake.",
+        evidence: rankedMistakes[0].type + " appears in " + rankedMistakes[0].count + " journal item(s)."
+      });
+    }
+    if (!topicSignals.length) {
+      recommendations.push({
+        title: "Add topic labels to your revision notes",
+        detail: "Topic labels make your private review workload easier to group and inspect.",
+        evidence: "No topic labels are currently recorded in this revision queue."
+      });
+    }
+
+    return {
+      counts,
+      mistakePatterns: rankedMistakes,
+      topMistake: rankedMistakes[0] || null,
+      topicSignals,
+      behavior: {
+        attemptRecords: attempts.length,
+        averageAttemptsBeforeAccepted: attempts.length ? round(totalAttempts / attempts.length) : null,
+        firstAttemptRate: attempts.length ? round((attempts.filter((value) => value === 1).length / attempts.length) * 100) : null,
+        manualTimeRecords: manualMinutes.length,
+        averageManualMinutes: manualMinutes.length ? round(totalManualMinutes / manualMinutes.length) : null,
+        timerRecords: timerSeconds.length,
+        trackedSeconds: totalTimerSeconds,
+        ratedItems: ratedReviews.length,
+        successfulLatestRatings: successfulRatings,
+        latestRatingSuccessRate: ratedReviews.length ? round((successfulRatings / ratedReviews.length) * 100) : null
+      },
+      recommendations,
+      disclaimer: "Private revision-journal analysis only. Attempts and manual durations are user-entered; stopwatch time is recorded by LeetMetric. These records are not a complete LeetCode submission history or proof of topic mastery."
+    };
+  }
+
   function analyzeProfile(rawProfile, options) {
     const profile = normalizeProfile(rawProfile);
     const today = options && options.today ? new Date(options.today) : new Date();
@@ -301,6 +398,7 @@
     analyzeProfile,
     createRoadmap,
     summarizeMistakes,
+    analyzeRevisionHistory,
     activityWindow,
     normalizeProfile,
     predictProgress

@@ -62,7 +62,9 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 - Private daily snapshots, historical solved-count trends and 180-day retention.
 - 7-day and 30-day goals based on saved snapshot baselines.
 - Private revision queue and mistake journal.
-- Optional attempts-before-acceptance and time-spent fields for entries a user records manually.
+- SM-2 spaced-repetition scheduling with recall ratings, due/upcoming/mastered filters and automatically calculated next-review dates. A successful review schedules the next interval; mastery remains an explicit user decision.
+- Per-problem practice stopwatch that persists exact elapsed seconds when stopped.
+- Optional attempts-before-acceptance and manual time fields for entries a user records manually.
 - Browser-generated profile card and dashboard practice planner.
 
 ### Learning and interview tools
@@ -119,7 +121,7 @@ The goal should not be “more cards on a dashboard”. It should be **better de
 - Topic mastery should combine problem exposure, difficulty, recency, revision outcomes and (when available) time/attempt history.
 - Use confidence intervals / minimum sample thresholds; do not label a topic “weak” from a handful of problems.
 - Explain every recommendation with the exact evidence and the action it suggests.
-- Turn revision mistakes into spaced review scheduling, with editable intervals and completion outcomes.
+- Extend the shipped SM-2 review workflow with configurable schedules, richer review outcomes and longitudinal retention analytics.
 
 ### 3. Build a first-class problem knowledge base
 - Add a problem catalogue with stable platform + problem identifiers, canonical URLs, difficulty, tags and source attribution.
@@ -162,7 +164,7 @@ LeetMetric deliberately separates **provider facts**, **user-entered records** a
 - **Roadmap:** generated topic plan that users can edit; it is not a verified list of curated problem URLs.
 - **Code Review Lab:** browser-only static pattern matching. It is not an AST compiler, AI reviewer, sandbox, correctness proof or complexity guarantee.
 - **Mock interviews:** deterministic practice and self-review, not AI evaluation or an assessment of actual interview performance.
-- **Attempt/time analytics:** public profile data does not provide reliable per-problem retries, first-attempt acceptance or time-to-solve. Optional aggregates use only the private entries users record.
+- **Attempt/time analytics:** public profile data does not provide reliable per-problem retries, first-attempt acceptance or time-to-solve. Optional attempts and manual durations are user-entered; the built-in stopwatch stores exact seconds only when the user stops it. It does not automatically capture LeetCode submissions.
 - **Developer lookups:** Codeforces and GitHub lookups are read-only public username queries, not proof that the profiles belong to the same person. GitHub repository language/star summaries sample up to 100 owner repositories.
 - **Integrations:** Paste Vault requires its own deployment and shared MongoDB configuration. Password recovery requires a verified email sender configuration.
 
