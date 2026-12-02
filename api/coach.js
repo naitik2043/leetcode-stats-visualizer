@@ -66,7 +66,7 @@ module.exports = async function coachHandler(req, res) {
     const defaultBase = process.env.AI_API_KEY
       ? "https://api.openai.com/v1"
       : "https://ai-gateway.vercel.sh/v1";
-    const base = String(process.env.AI_BASE_URL || defaultBase).replace(/\\/+$/, "");
+    const base = String(process.env.AI_BASE_URL || defaultBase).replace(/\/+$/, "");
     let parsed;
     try { parsed = new URL(base); } catch { return json(res, 500, { error: "AI_BASE_URL is not a valid URL." }); }
     if (!["https:", "http:"].includes(parsed.protocol) || (parsed.protocol === "http:" && !["localhost", "127.0.0.1"].includes(parsed.hostname))) {
