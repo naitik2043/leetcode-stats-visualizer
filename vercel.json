@@ -171,7 +171,10 @@
       "ops-metrics": false,
       "feat/professional-site-experience": false,
       "fix/responsive-navigation-density": false,
-      "feat/global-navigation-account-menu": false
+      "feat/global-navigation-account-menu": false,
+      "main": false,
+      "feat/practice-intelligence-v1-3": false,
+      "feat/coach-company-contest-community": false
     }
   }
 }
