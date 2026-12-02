@@ -50,6 +50,24 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 | Operations | `/operations.html` | Inspect service health, scheduled checks and public incident history. |
 | Features / FAQ | `/features.html`, `/faq.html` | Review shipped capabilities, boundaries and common questions. |
 
+## Feature implementation status
+
+The following matrix separates shipped code from optional service configuration and intentionally limited product scope.
+
+| Feature | Implementation status | Availability / boundary |
+|---|---|---|
+| Advanced DSA Intelligence | Implemented | Deterministic analytics and evidence-linked recommendations. |
+| Spaced Repetition | Implemented | SM-2 scheduling with due, upcoming and mastered filters. |
+| Problem Practice Timer | Implemented | Session stopwatch persists elapsed seconds when stopped; it does not auto-capture LeetCode submissions. |
+| AI DSA Coach | Implemented — provider setup required | Set server-side `AI_API_KEY` and `AI_MODEL`; optional saved profile/revision context requires separate per-request consent and displays evidence references. |
+| Chrome Extension | Implemented | Manifest V3 quick capture; install locally as an unpacked extension. No Chrome Web Store publication is claimed. |
+| Company Preparation Kits | Implemented | Private user-curated company/role packs; no official employer question bank is bundled. |
+| Contest Intelligence | Implemented | LeetCode public contest data and Codeforces public rating history, subject to upstream availability and rate limits. |
+| Verified Developer Profiles | Implemented with scope limitation | GitHub profile ownership is verified through a short-lived public-bio challenge. LeetCode and Codeforces usernames are public lookups, not identity-verified links. |
+| Community & Leaderboards | Core leaderboard implemented | Minimal verified-GitHub leaderboard with explicit opt-in and unpublish. Posts, comments and direct messages remain deferred until moderation/reporting controls are available. |
+
+`Implemented` means the feature code and its repository tests are present; it does not imply that optional third-party credentials have been configured in the live Vercel environment or that an extension has been published to a browser store.
+
 ## Product capabilities
 
 Release procedure: see [docs/RELEASE-RUNBOOK.md](docs/RELEASE-RUNBOOK.md). Source pushes and CI validation are not production-release approval; Git-triggered Vercel deployment is disabled for the active feature branch until a release is explicitly requested.
