@@ -18,7 +18,8 @@
 .developer-metric{padding:12px;border:1px solid var(--page-line);border-radius:8px;background:var(--surface-inset);min-width:0}
 .developer-metric span{display:block;color:var(--copy-soft);font-size:9px}
 .developer-metric strong{display:block;margin-top:7px;font-size:16px;overflow-wrap:anywhere}
-.developer-language-list,.developer-repository-list{margin-top:17px}
+.developer-language-list,.developer-repository-list,.developer-history{margin-top:17px}
+.developer-history h4{margin:0 0 9px;font-size:10px}.developer-history>.developer-metrics{margin:10px 0}.developer-history>.developer-repository{margin-top:8px}
 .developer-language-list h4,.developer-repository-list h4{margin:0 0 9px;font-size:10px}
 .developer-language-chips{display:flex;flex-wrap:wrap;gap:7px}
 .developer-language-chips span{padding:7px 8px;border:1px solid var(--page-line);border-radius:6px;color:var(--copy-muted);font-size:9px}

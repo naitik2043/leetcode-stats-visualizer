@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Get guided DSA explanations, debugging help and complexity analysis from the LeetMetric AI DSA Coach.">
+  <script src="/assets/js/theme-init.js"></script><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>AI DSA Coach | LeetMetric</title>
+  <link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/coach.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="page-main coach-page">
+    <section class="page-hero"><div class="page-kicker">GUIDED LEARNING · AI-ASSISTED</div>
+      <h1 class="page-title">Think through it.<br><span style="color:var(--page-accent)">Don't just copy it.</span></h1>
+      <p class="page-lead">A Socratic DSA tutor for concepts, debugging, hints, complexity and edge cases. Requests are authenticated and sent through a server-side AI provider configuration.</p>
+    </section>
+    <section class="coach-layout">
+      <form id="coach-form" class="coach-form">
+        <div class="coach-field"><label for="coach-level">YOUR LEVEL</label><select id="coach-level"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select></div>
+        <div class="coach-field"><label for="coach-question">WHAT ARE YOU WORKING ON?</label><textarea id="coach-question" minlength="8" maxlength="1600" rows="5" required placeholder="Explain the problem, your approach, or the concept that feels unclear…"></textarea><small>Be specific about what you tried and where you got stuck.</small></div>
+        <div class="coach-field"><label for="coach-code">CODE (OPTIONAL)</label><textarea id="coach-code" maxlength="5000" rows="8" spellcheck="false" placeholder="// Paste a focused snippet. The coach does not execute code."></textarea></div>
+        <div class="coach-field"><label for="coach-context">ADDITIONAL CONTEXT (OPTIONAL)</label><textarea id="coach-context" maxlength="2000" rows="3" placeholder="Constraints, expected complexity, test case, language…"></textarea></div>
+        <fieldset class="coach-saved-context">
+          <legend>OPTIONAL PRIVATE LEETMETRIC CONTEXT</legend>
+          <label><input id="coach-context-snapshot" type="checkbox"> Include my latest saved LeetCode profile snapshot (solved totals, submissions and acceptance rate).</label>
+          <label><input id="coach-context-revisions" type="checkbox"> Include up to five of my recently updated private revision entries, including notes I wrote.</label>
+          <p>Only the selected records for your saved LeetCode username are loaded. Unselected record types are not queried or sent.</p>
+          <label class="coach-consent"><input id="coach-context-consent" type="checkbox"> I separately consent to sending the selected saved profile metrics and/or revision notes to the configured AI provider. I understand revision notes may contain text I wrote.</label>
+        </fieldset>
+        <label class="coach-consent"><input id="coach-consent" type="checkbox" required> I understand that my question and any code I paste will be sent to the AI provider configured by LeetMetric to generate a response.</label>
+        <button id="coach-submit" class="primary-button" type="submit">Ask the DSA Coach →</button>
+        <p id="coach-status" class="coach-status" role="status" aria-live="polite">Sign in and configure an AI provider on the server to begin.</p>
+      </form>
+      <section class="coach-output" aria-labelledby="coach-output-title">
+        <div class="page-kicker">COACHING RESPONSE</div><h2 id="coach-output-title">Your learning workspace</h2>
+        <div id="coach-answer" class="coach-answer" aria-live="polite"><p class="workspace-empty-state">Your explanation will appear here with a concept overview, hint, reasoning, complexity, edge cases and a follow-up exercise.</p></div>
+        <p class="coach-disclaimer">AI responses can contain mistakes. Verify the algorithm, complexity and edge cases yourself. The coach does not execute code, verify LeetCode acceptance or provide official solutions. Saved profile metrics and revision notes are never included by default; each context category has a separate opt-in consent.</p>
+      </section>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/assets/js/site.js" defer></script><script src="/assets/js/coach.js" defer></script>
+</body>
+</html>

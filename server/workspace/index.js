@@ -9,6 +9,8 @@ const RevisionItem = require("../models/RevisionItem");
 const CodePaste = require("../models/CodePaste");
 const IntegrationTicket = require("../models/IntegrationTicket");
 const Roadmap = require("../models/Roadmap");
+const CompanyPack = require("../models/CompanyPack");
+const DeveloperProfile = require("../models/DeveloperProfile");
 const {
   json,
   getSessionUser,
@@ -199,11 +201,13 @@ async function handleAccountExport(req, res) {
     if (format === "csv") return await handleWorkspaceCsvExport(req, res, user);
 
     const userId = user._id;
-    const [snapshots, goals, revisions, roadmaps, snippetStats] = await Promise.all([
+    const [snapshots, goals, revisions, roadmaps, companyPacks, developerProfile, snippetStats] = await Promise.all([
       ProfileSnapshot.find({ userId }).sort({ dateKey: 1 }).limit(180).lean(),
       Goal.find({ userId }).sort({ createdAt: 1 }).limit(100).lean(),
       RevisionItem.find({ userId }).sort({ createdAt: 1 }).limit(100).lean(),
       Roadmap.find({ userId }).sort({ createdAt: 1 }).limit(20).lean(),
+      CompanyPack.find({ userId }).sort({ createdAt: 1 }).limit(50).lean(),
+      DeveloperProfile.findOne({ userId }).lean(),
       CodePaste.aggregate([
         { $match: { userId } },
         { $group: {
@@ -241,10 +245,27 @@ async function handleAccountExport(req, res) {
         })),
         revisionItems: revisions.map(revisionPayload),
         roadmaps: roadmaps.map(roadmapPayload),
+        companyPacks: companyPacks.map((pack) => ({
+          id: String(pack._id), company: pack.company, role: pack.role, title: pack.title,
+          description: pack.description, items: pack.items, version: pack.version,
+          createdAt: pack.createdAt, updatedAt: pack.updatedAt
+        })),
+        developerProfile: developerProfile ? {
+          githubUsername: developerProfile.githubUsername,
+          githubVerifiedAt: developerProfile.githubVerifiedAt,
+          isPublic: developerProfile.isPublic,
+          displayName: developerProfile.displayName,
+          bio: developerProfile.bio,
+          leetcodeUsername: developerProfile.leetcodeUsername,
+          totalSolved: developerProfile.totalSolved,
+          contestRating: developerProfile.contestRating,
+          sourceUpdatedAt: developerProfile.sourceUpdatedAt,
+          updatedAt: developerProfile.updatedAt
+        } : null,
         codeVaultItems: safeCodeVaultItems
       },
       exclusions: [
-        "Password hashes, session tokens, password-reset tokens and integration launch tickets are never exported.",
+        "Password hashes, session tokens, password-reset tokens, GitHub verification challenge hashes and integration launch tickets are never exported.",
         "Unlisted Code Vault share identifiers are not included. The underlying snippet content and visibility setting are included.",
         "Contact messages are not part of this personal workspace export."
       ]
@@ -291,18 +312,33 @@ async function handleCodeVaultExport(req, res, user) {
 async function handleWorkspaceCsvExport(req, res, user) {
   try {
     const userId = user._id;
-    const [snapshots, goals, revisions, roadmaps] = await Promise.all([
+    const [snapshots, goals, revisions, roadmaps, companyPacks, developerProfile] = await Promise.all([
       ProfileSnapshot.find({ userId }).sort({ dateKey: 1 }).limit(180).lean(),
       Goal.find({ userId }).sort({ createdAt: 1 }).limit(100).lean(),
       RevisionItem.find({ userId }).sort({ createdAt: 1 }).limit(100).lean(),
-      Roadmap.find({ userId }).sort({ createdAt: 1 }).limit(20).lean()
+      Roadmap.find({ userId }).sort({ createdAt: 1 }).limit(20).lean(),
+      CompanyPack.find({ userId }).sort({ createdAt: 1 }).limit(50).lean(),
+      DeveloperProfile.findOne({ userId }).lean()
     ]);
     const csv = buildWorkspaceCsv({
       account: publicUser(user),
       snapshots: snapshots.map(snapshotPayload),
       goals,
       revisions: revisions.map(revisionPayload),
-      roadmaps: roadmaps.map(roadmapPayload)
+      roadmaps: roadmaps.map(roadmapPayload),
+      companyPacks: companyPacks.map((pack) => ({
+        id: String(pack._id), company: pack.company, role: pack.role, title: pack.title,
+        description: pack.description, items: pack.items, version: pack.version,
+        createdAt: pack.createdAt, updatedAt: pack.updatedAt
+      })),
+      developerProfile: developerProfile ? {
+        id: String(developerProfile._id), githubUsername: developerProfile.githubUsername,
+        githubVerifiedAt: developerProfile.githubVerifiedAt, isPublic: developerProfile.isPublic,
+        displayName: developerProfile.displayName, bio: developerProfile.bio,
+        leetcodeUsername: developerProfile.leetcodeUsername, totalSolved: developerProfile.totalSolved,
+        contestRating: developerProfile.contestRating, sourceUpdatedAt: developerProfile.sourceUpdatedAt,
+        updatedAt: developerProfile.updatedAt
+      } : null
     });
     if (Buffer.byteLength(csv, "utf8") > 4 * 1024 * 1024) {
       return json(res, 413, { error: "The CSV workspace export is larger than 4 MB. Export individual data sections separately." });

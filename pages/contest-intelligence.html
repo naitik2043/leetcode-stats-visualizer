@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><meta name="description" content="Review LeetCode and Codeforces contest-rating history, trends and consistency signals."><script src="/assets/js/theme-init.js"></script><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Contest Intelligence | LeetMetric</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/contest-intelligence.css"></head>
+<body><div id="site-header"></div><main class="page-main contest-page">
+<section class="page-hero"><div class="page-kicker">CONTEST PERFORMANCE · LONGITUDINAL VIEW</div><h1 class="page-title">Understand the trend.<br><span style="color:var(--page-accent)">Not just the rating.</span></h1><p class="page-lead">Inspect public contest history, rating movement and consistency signals. No single rating is treated as a complete measure of problem-solving ability.</p></section>
+<form id="contest-form" class="contest-form"><label>LEETCODE USERNAME<input id="contest-leetcode" maxlength="30" placeholder="Optional"></label><label>CODEFORCES HANDLE<input id="contest-codeforces" maxlength="39" placeholder="Optional"></label><button id="contest-submit" class="primary-button">Analyze contests →</button></form>
+<p id="contest-status" class="contest-status" role="status" aria-live="polite">Enter at least one public username.</p>
+<section id="contest-results" hidden>
+<div class="contest-grid">
+<article class="contest-card"><div class="page-kicker">LEETCODE CONTESTS</div><h2 id="lc-contest-title">LeetCode</h2><div id="lc-contest-metrics" class="contest-metrics"></div><div id="lc-contest-chart" class="contest-chart"></div><div id="lc-contest-table" class="contest-history"></div></article>
+<article class="contest-card"><div class="page-kicker">CODEFORCES CONTESTS</div><h2 id="cf-contest-title">Codeforces</h2><div id="cf-contest-metrics" class="contest-metrics"></div><div id="cf-contest-chart" class="contest-chart"></div><div id="cf-contest-table" class="contest-history"></div></article>
+</div>
+<p class="contest-disclaimer">Rating history is provider-reported. Trend and volatility are descriptive calculations over returned contest records, not predictions of future rating or interview readiness. Codeforces history is limited to the latest 100 rated contests returned to this page.</p>
+</section></main><div id="site-footer"></div><script src="/assets/js/site.js" defer></script><script src="/assets/js/contest-intelligence.js" defer></script></body></html>

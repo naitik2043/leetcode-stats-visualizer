@@ -7,7 +7,8 @@ LeetMetric uses Node.js serverless handlers in `api/`. Authenticated workspace r
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/leetcode/:username` | Fetch and normalize a public LeetCode profile. Limited to 120 requests per hour per source bucket. Includes cache freshness metadata and may serve a clearly labelled cached snapshot for up to 60 minutes during transient upstream failures. |
-| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, an optional Upstash Redis cache, a MongoDB shared-cache fallback and bounded per-instance cache fallback if shared storage is unavailable. |
+| GET | `/api/developer/:platform/:username` | Read-only public Codeforces or GitHub profile overview. Limited to 120 requests per hour per source bucket. Providers are allowlisted; handles are validated; upstream requests have timeouts, an optional Upstash Redis cache, a MongoDB shared-cache fallback and bounded per-instance cache fallback if shared storage is unavailable. 
+| GET | `/api/contests/:platform/:username` | Public Codeforces rating history (`user.rating`) with the latest 100 returned records and descriptive rating-change statistics. Limited to 90 requests per hour per source bucket; cached for five minutes. LeetCode contest data is normalized from its public profile response by the existing profile endpoint. |
 | POST | `/api/contact` | Validate and store a contact request. |
 
 Public profile lookups do not require a LeetMetric account. LeetMetric does not request LeetCode passwords, session cookies or access tokens.
@@ -24,6 +25,12 @@ Public profile lookups do not require a LeetMetric account. LeetMetric does not 
 | POST | `/api/auth/reset-password` | Consume a single-use reset token and update the password. |
 
 Passwords are hashed with bcryptjs. Session tokens are signed and stored in an HttpOnly, SameSite=Lax cookie (Secure in production). Password-reset tokens are random, stored only as SHA-256 hashes, expire and are consumed with a single atomic compare-and-update so concurrent requests cannot reuse a token.
+
+## Authenticated AI endpoint
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/coach` | Send an explicitly consented DSA prompt/code to the configured server-side OpenAI-compatible provider. Optional saved context is off by default; selected saved snapshot/revision records require a separate consent and are returned as evidence references. Requests are authenticated and rate-limited; prompt/response content is not persisted by LeetMetric. |
 
 ## Authenticated workspace endpoints
 

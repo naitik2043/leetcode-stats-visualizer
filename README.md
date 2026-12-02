@@ -42,11 +42,35 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 | Interview readiness | `/readiness.html` | Combine observable DSA signals with a user-entered preparation self-assessment. |
 | Mock interview | `/mock-interview.html` | Practice timed original DSA prompts and record structured reasoning and self-review. |
 | Progress reports | `/reports.html` | Preview and export private progress data as JSON, CSV or print-friendly reports. |
-| Developer profile | `/developer-profile.html` | View public LeetCode, Codeforces and GitHub profile signals together. |
+| Developer profile | `/developer-profile.html` | View public LeetCode, Codeforces and GitHub signals together, including Codeforces rating history and bounded GitHub repository/language summaries. |
+| AI DSA Coach | `/coach.html` | Get authenticated hints, debugging guidance and complexity explanations. Latest saved profile metrics and up to five private revision entries can be included only through separate per-request consent; responses cite selected evidence. |
+| Company prep kits | `/company-prep.html` | Create private role/company problem packs and track individual progress. |
+| Contest intelligence | `/contest-intelligence.html` | Analyze LeetCode and Codeforces rating history and contest trends. |
+| Verified community | `/community.html` | Verify GitHub profile ownership and optionally publish to a minimal leaderboard. |
 | Operations | `/operations.html` | Inspect service health, scheduled checks and public incident history. |
 | Features / FAQ | `/features.html`, `/faq.html` | Review shipped capabilities, boundaries and common questions. |
 
+## Feature implementation status
+
+The following matrix separates shipped code from optional service configuration and intentionally limited product scope.
+
+| Feature | Implementation status | Availability / boundary |
+|---|---|---|
+| Advanced DSA Intelligence | Implemented | Deterministic analytics and evidence-linked recommendations. |
+| Spaced Repetition | Implemented | SM-2 scheduling with due, upcoming and mastered filters. |
+| Problem Practice Timer | Implemented | Session stopwatch persists elapsed seconds when stopped; it does not auto-capture LeetCode submissions. |
+| AI DSA Coach | Implemented — provider setup required | Set server-side `AI_API_KEY` and `AI_MODEL`; optional saved profile/revision context requires separate per-request consent and displays evidence references. |
+| Chrome Extension | Implemented | Manifest V3 quick capture; install locally as an unpacked extension. No Chrome Web Store publication is claimed. |
+| Company Preparation Kits | Implemented | Private user-curated company/role packs; no official employer question bank is bundled. |
+| Contest Intelligence | Implemented | LeetCode public contest data and Codeforces public rating history, subject to upstream availability and rate limits. |
+| Verified Developer Profiles | Implemented with scope limitation | GitHub profile ownership is verified through a short-lived public-bio challenge. LeetCode and Codeforces usernames are public lookups, not identity-verified links. |
+| Community & Leaderboards | Core leaderboard implemented | Minimal verified-GitHub leaderboard with explicit opt-in and unpublish. Posts, comments and direct messages remain deferred until moderation/reporting controls are available. |
+
+`Implemented` means the feature code and its repository tests are present; it does not imply that optional third-party credentials have been configured in the live Vercel environment or that an extension has been published to a browser store.
+
 ## Product capabilities
+
+Release procedure: see [docs/RELEASE-RUNBOOK.md](docs/RELEASE-RUNBOOK.md). Source pushes and CI validation are not production-release approval; Git-triggered Vercel deployment is disabled for the active feature branch until a release is explicitly requested.
 
 ### Public LeetCode analytics
 - Solved totals and Easy / Medium / Hard distribution.
@@ -69,6 +93,7 @@ It combines public LeetCode profile analytics with private goals, daily snapshot
 
 ### Learning and interview tools
 - A shared, deterministic intelligence engine for normalized data, UTC activity windows, practice signals and recommendations.
+- Optional AI Coach context grounding from the latest saved public-profile snapshot and/or up to five recently updated private revision entries, with separate saved-data consent, exact evidence references and a visible AI-generated label. Context is off by default.
 - An equal-weight practice foundation index covering problem volume, difficulty balance, topic breadth and recent consistency.
 - Evidence-linked recommendations and lower solved-count topic candidates.
 - Personalized 7-, 30- and 90-day editable roadmap generation, with local progress and account synchronization.
@@ -249,7 +274,28 @@ The intelligence engine and Code Review Lab run in the browser. The Code Review 
 | Testing | Node.js built-in test runner, Playwright, axe-core |
 | CI | GitHub Actions |
 
-## Run locally
+
+### Advanced learning and community tools
+- **AI DSA Coach** — authenticated, consent-gated Socratic tutoring through an OpenAI-compatible provider. Requires server-side `AI_API_KEY` and `AI_MODEL`; optionally set `AI_BASE_URL`. No model key is exposed to the browser. The coach responds to user-supplied prompts and does not automatically read private account analytics or revision notes, nor execute or verify code.
+- **Private company preparation packs** — owner-scoped CRUD, version-checked updates, problem status tracking and JSON export. Packs are user-curated and are not represented as official employer question lists.
+- **Contest intelligence** — LeetCode public contest ranking/history and Codeforces public `user.rating` history, with transparent descriptive rating-change and volatility calculations.
+- **GitHub ownership verification** — temporary one-time challenge in the public GitHub profile bio, hashed server-side and expiring after 15 minutes. No GitHub OAuth or password is requested.
+- **Opt-in verified leaderboard** — shows only explicitly published profiles whose GitHub ownership was verified. Public fields are limited to display name, short bio, GitHub handle, saved LeetCode username and latest saved solved count. Email and private workspace data are excluded.
+- **Chrome Manifest V3 quick capture** — reads the current LeetCode problem title, canonical problem URL and best-effort difficulty when the user opens the extension, then opens the LeetMetric dashboard with a prefilled revision form. It does not scrape submission history or send page data to a third party.
+
+### AI and extension configuration
+The AI Coach is disabled until these server-side environment variables are configured:
+| Variable | Purpose |
+|---|---|
+| `AI_API_KEY` | Provider API key; server-side only. |
+| `AI_MODEL` | Model identifier supported by the provider. |
+| `AI_BASE_URL` | Optional OpenAI-compatible API base URL; defaults to `https://api.openai.com/v1`. |
+
+For the Chrome extension, open `chrome://extensions`, enable Developer mode, select **Load unpacked**, and choose the repository's `extension/` folder. It asks only for the active tab and scripting permission needed for the capture action. The extension currently targets the hosted LeetMetric dashboard URL; update `APP_URL` in `extension/popup.js` before using a different deployment.
+
+### Community verification and privacy boundaries
+GitHub ownership is checked by reading the public profile bio for a one-time challenge; the token expires after 15 minutes and its hash is stored in MongoDB. Remove the challenge from the bio after verification. Publication is a separate opt-in action. Public leaderboard entries use the latest profile snapshot saved to the account. The current community release is a verified, opt-in directory/leaderboard; it does not include posts, direct messages or comments, which require a separate moderation and abuse-reporting design.
+\n## Run locally
 
 ### Prerequisites
 - Node.js 22 or later.

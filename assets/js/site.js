@@ -63,10 +63,10 @@
           <div class="site-menu-heading"><div><span class="site-menu-kicker">EXPLORE LEETMETRIC</span><strong>Everything you need, in one place.</strong></div><span class="site-menu-shortcut">Choose a destination</span></div>
           <div class="site-menu-grid">
             <section class="site-menu-group" aria-labelledby="menu-discover-title"><h2 id="menu-discover-title">Discover</h2>
-              <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>All features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Performance intelligence</a><a href="/compare.html" ${active("/compare.html")}>Compare profiles</a><a href="/developer-profile.html" ${active("/developer-profile.html")}>Developer profile</a><a href="/operations.html" ${active("/operations.html")}>Service status</a>
+              <a href="/" ${active("/")}>Home</a><a href="/features.html" ${active("/features.html")}>All features</a><a href="/intelligence.html" ${active("/intelligence.html")}>Performance intelligence</a><a href="/compare.html" ${active("/compare.html")}>Compare profiles</a><a href="/developer-profile.html" ${active("/developer-profile.html")}>Developer profile</a><a href="/contest-intelligence.html" ${active("/contest-intelligence.html")}>Contest intelligence</a><a href="/community.html" ${active("/community.html")}>Verified community</a><a href="/operations.html" ${active("/operations.html")}>Service status</a>
             </section>
             <section class="site-menu-group" aria-labelledby="menu-practice-title"><h2 id="menu-practice-title">Practice & prepare</h2>
-              <a href="/roadmap.html" ${active("/roadmap.html")}>DSA roadmap</a><a href="/code-lab.html" ${active("/code-lab.html")}>Code review lab</a><a href="/readiness.html" ${active("/readiness.html")}>Interview readiness</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Mock interview</a><a href="/reports.html" ${active("/reports.html")}>Progress reports</a>
+              <a href="/roadmap.html" ${active("/roadmap.html")}>DSA roadmap</a><a href="/coach.html" ${active("/coach.html")}>AI DSA Coach</a><a href="/company-prep.html" ${active("/company-prep.html")}>Company prep kits</a><a href="/code-lab.html" ${active("/code-lab.html")}>Code review lab</a><a href="/readiness.html" ${active("/readiness.html")}>Interview readiness</a><a href="/mock-interview.html" ${active("/mock-interview.html")}>Mock interview</a><a href="/reports.html" ${active("/reports.html")}>Progress reports</a>
             </section>
             <section class="site-menu-group" aria-labelledby="menu-workspace-title"><h2 id="menu-workspace-title">Your workspace</h2>
               <a href="/dashboard.html" ${active("/dashboard.html")}>Personal dashboard</a><a href="/dashboard.html#overview">Profile overview</a><a href="/dashboard.html#analytics">Analytics</a><a href="/dashboard.html#history">Progress history</a><a href="/dashboard.html#goals">Practice goals</a><a href="/dashboard.html#revision-queue">Revision queue</a><a href="/dashboard.html#planner">Planner</a><a href="/dashboard.html#share-card">Share card</a><a href="/dashboard.html#code-vault">Code Vault</a>
@@ -234,6 +234,20 @@
   }
   document.querySelectorAll(".footer-year").forEach((item) => item.textContent = new Date().getFullYear());
 
+  function safePostAuthPath() {
+    const candidate = new URLSearchParams(window.location.search).get("next") || "/dashboard.html";
+    if (!candidate.startsWith("/") || candidate.startsWith("//") || candidate.includes("\\")) {
+      return "/dashboard.html";
+    }
+    try {
+      const target = new URL(candidate, window.location.origin);
+      if (target.origin !== window.location.origin) return "/dashboard.html";
+      return target.pathname + target.search + target.hash;
+    } catch {
+      return "/dashboard.html";
+    }
+  }
+
   const status = (form, message, type) => {
     const target = form.querySelector(".form-status");
     if (!target) return;
@@ -287,7 +301,7 @@
         if (!response.ok) throw new Error(payload.error || "We couldn't complete that request. Please try again.");
         if (kind === "signup" || kind === "login") {
           status(form, "You're signed in. Opening your dashboard…", "success");
-          window.location.assign("/dashboard.html");
+          window.location.assign(safePostAuthPath());
         } else if (kind === "forgot") {
           status(form, payload.message || "If that address belongs to an account, password reset instructions will be sent.", "success");
         } else {

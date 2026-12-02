@@ -113,6 +113,22 @@
       "destination": "/pages/mock-interview.html"
     },
     {
+      "source": "/coach.html",
+      "destination": "/pages/coach.html"
+    },
+    {
+      "source": "/company-prep.html",
+      "destination": "/pages/company-prep.html"
+    },
+    {
+      "source": "/contest-intelligence.html",
+      "destination": "/pages/contest-intelligence.html"
+    },
+    {
+      "source": "/community.html",
+      "destination": "/pages/community.html"
+    },
+    {
       "source": "/favicon.svg",
       "destination": "/assets/images/favicon.svg"
     },
@@ -172,9 +188,9 @@
       "feat/professional-site-experience": false,
       "fix/responsive-navigation-density": false,
       "feat/global-navigation-account-menu": false,
+      "feat/coach-company-contest-community": false,
       "main": false,
-      "feat/practice-intelligence-v1-3": false,
-      "feat/coach-company-contest-community": false
+      "feat/practice-intelligence-v1-3": false
     }
   }
 }

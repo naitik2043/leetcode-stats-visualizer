@@ -24,6 +24,45 @@
     status.className = "developer-status" + (kind ? " " + kind : "");
   }
 
+  function renderCodeforcesHistory(data, error) {
+    const host = document.getElementById("developer-codeforces-history");
+    host.replaceChildren();
+    host.append(el("h4", "", "Codeforces rated-contest history · public user.rating API"));
+    if (error) {
+      host.append(el("p", "workspace-empty-state", error));
+      return;
+    }
+    if (!data || !data.summary) {
+      host.append(el("p", "workspace-empty-state", "No contest history was requested."));
+      return;
+    }
+    const summary = data.summary;
+    const metrics = el("div", "developer-metrics");
+    [
+      ["Rated contests", summary.contests],
+      ["Last 10 average change", summary.lastTenAverageChange === null ? "—" : Number(summary.lastTenAverageChange).toFixed(1)],
+      ["Total rating change", summary.totalRatingChange === null ? "—" : (summary.totalRatingChange > 0 ? "+" : "") + summary.totalRatingChange],
+      ["Positive / negative", summary.positiveContests + " / " + summary.negativeContests]
+    ].forEach(([label, value]) => metrics.append(metric(label, value)));
+    host.append(metrics);
+    const history = Array.isArray(data.history) ? data.history.slice(-5).reverse() : [];
+    if (history.length) {
+      host.append(el("h4", "", "Latest rated contests"));
+      history.forEach((row) => {
+        const item = el("div", "developer-repository");
+        const change = row.change === null ? "Rating change unavailable" : "Rating change " + (row.change > 0 ? "+" : "") + row.change;
+        item.append(
+          el("strong", "", row.contestName),
+          el("span", "", new Date(row.date).toLocaleDateString() + " · " + change),
+          el("small", "", row.rank === null ? "Rank unavailable" : "Rank " + Number(row.rank).toLocaleString())
+        );
+        host.append(item);
+      });
+    } else {
+      host.append(el("p", "workspace-empty-state", "No rated contests have been returned for this handle."));
+    }
+  }
+
   function renderPlatform(key, title, data, error) {
     const name = document.getElementById("developer-" + key + "-name");
     const note = document.getElementById("developer-" + key + "-note");
@@ -72,6 +111,7 @@
       const cf = snapshotData.codeforces;
       renderPlatform("codeforces", "Codeforces", {
         username: cf.username, url: cf.url,
+        bio: "Source: Codeforces public API user.info. Contest history is loaded separately from user.rating.",
         metrics: [
           ["Current rating", cf.rating ? cf.rating.toLocaleString() : "Unrated"],
           ["Peak rating", cf.maxRating ? cf.maxRating.toLocaleString() : "—"],
@@ -82,6 +122,10 @@
         ]
       }, null);
     } else renderPlatform("codeforces", "Codeforces", null, snapshotData.errors.codeforces);
+    renderCodeforcesHistory(
+      snapshotData.codeforcesHistory,
+      snapshotData.errors.codeforcesHistory || (!snapshotData.codeforces ? "Enter a Codeforces handle to load rated-contest history." : "")
+    );
 
     if (snapshotData.github) {
       const gh = snapshotData.github;
@@ -151,7 +195,14 @@
       if (!response.ok) throw new Error(payload.error || "LeetCode profile unavailable.");
       return payload;
     });
-    if (usernames.codeforces) tasks.codeforces = window.LeetMetricDeveloperPlatforms.fetchCodeforces(usernames.codeforces);
+    if (usernames.codeforces) {
+      tasks.codeforces = window.LeetMetricDeveloperPlatforms.fetchCodeforces(usernames.codeforces);
+      tasks.codeforcesHistory = fetch("/api/contests/codeforces/" + encodeURIComponent(usernames.codeforces), { headers: { Accept: "application/json" } }).then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Codeforces contest history unavailable.");
+        return payload;
+      });
+    }
     if (usernames.github) tasks.github = window.LeetMetricDeveloperPlatforms.fetchGitHub(usernames.github);
 
     const keys = Object.keys(tasks);
@@ -163,7 +214,8 @@
       else data.errors[key] = result.reason && result.reason.message ? result.reason.message : "Unable to load this platform profile.";
     });
     render(data);
-    const loaded = keys.filter((key) => data[key]).length;
+    const requestedPlatforms = ["leetcode", "codeforces", "github"].filter((key) => usernames[key]);
+    const loaded = requestedPlatforms.filter((key) => data[key]).length;
     const freshness = data.leetcode ? " " + window.LeetMetricFreshness.describe(data.leetcode) : "";
     const stale = data.leetcode && window.LeetMetricFreshness.isStale(data.leetcode);
     statusMessage(loaded + " of " + keys.length + " requested platform profile(s) loaded. Failures remain isolated to their platform." + freshness, loaded ? (stale ? "warning" : "success") : "error");

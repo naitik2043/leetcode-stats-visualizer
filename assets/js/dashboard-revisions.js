@@ -400,5 +400,22 @@
     }
   });
 
+  const extensionParams = new URLSearchParams(window.location.search);
+  if (extensionParams.get("extension") === "1" && form) {
+    const importedTitle = (extensionParams.get("title") || "").slice(0, 120);
+    const importedUrl = extensionParams.get("problemUrl") || "";
+    const importedDifficulty = extensionParams.get("difficulty") || "Medium";
+    if (importedTitle) {
+      form.elements.namedItem("title").value = importedTitle;
+      form.elements.namedItem("problemUrl").value = importedUrl;
+      form.elements.namedItem("difficulty").value = ["Easy", "Medium", "Hard"].includes(importedDifficulty)
+        ? importedDifficulty : "Medium";
+      const titleInput = form.elements.namedItem("title");
+      titleInput.focus();
+      message("Problem imported from LeetMetric Quick Capture. Review the details and add it to your private queue.", "success");
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    }
+  }
+
   render();
 })();

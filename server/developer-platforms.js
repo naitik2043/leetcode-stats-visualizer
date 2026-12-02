@@ -174,6 +174,7 @@ module.exports = {
   PlatformError,
   validateUsername,
   loadCodeforces,
+  requestCodeforces,
   loadGitHub,
   loadDeveloperProfile,
   clearDeveloperProfileCache

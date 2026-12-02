@@ -82,3 +82,68 @@ test("dashboard revision workflow exposes spaced-repetition filters and practice
   assert.match(revisions, /timeSpentSeconds/);
   assert.match(revisions, /Start timer/);
 });
+
+test("new product pages, API rewrites and browser extension files are present", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const rewrites = new Map(vercel.rewrites.map((item) => [item.source, item.destination]));
+  for (const [route, destination] of [
+    ["/coach.html", "/pages/coach.html"],
+    ["/company-prep.html", "/pages/company-prep.html"],
+    ["/contest-intelligence.html", "/pages/contest-intelligence.html"],
+    ["/community.html", "/pages/community.html"]
+  ]) {
+    assert.equal(rewrites.get(route), destination);
+    assert.equal(fs.existsSync(path.join(root, destination)), true);
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "extension/manifest.json"), "utf8"));
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(manifest.permissions.includes("activeTab"));
+  assert.ok(manifest.permissions.includes("scripting"));
+  assert.ok(!manifest.permissions.includes("cookies"));
+  assert.ok(!manifest.permissions.includes("webRequest"));
+  assert.equal(fs.existsSync(path.join(root, "extension/popup.js")), true);
+  assert.equal(fs.existsSync(path.join(root, "extension/content.js")), true);
+
+  const communityApi = fs.readFileSync(path.join(root, "api/community.js"), "utf8");
+  assert.match(communityApi, /githubVerifiedAt/);
+  assert.match(communityApi, /isPublic/);
+  assert.match(communityApi, /ProfileSnapshot/);
+  const coachApi = fs.readFileSync(path.join(root, "api/coach.js"), "utf8");
+  assert.match(coachApi, /AI_API_KEY/);
+  assert.match(coachApi, /rateLimitShared/);
+  assert.match(coachApi, /aiProviderConsent !== true/);
+  assert.match(coachApi, /savedContextConsent !== true/);
+  assert.match(coachApi, /userId: user\._id, usernameKey/);
+  assert.match(coachApi, /buildCoachContextEvidence/);
+  const coachContext = fs.readFileSync(path.join(root, "server/coach-context.js"), "utf8");
+  assert.match(coachContext, /MAX_REVISION_ITEMS = 5/);
+  assert.match(coachContext, /User-authored note/);
+  const coachPage = fs.readFileSync(path.join(pagesRoot, "coach.html"), "utf8");
+  assert.match(coachPage, /coach-context-consent/);
+  assert.match(coachPage, /coach-context-snapshot/);
+  const dashboardAuth = fs.readFileSync(path.join(root, "assets/js/dashboard.js"), "utf8");
+  assert.match(dashboardAuth, /initialReturnPath = window.location.pathname \+ window.location.search/);
+  assert.match(dashboardAuth, /searchParams.set\("next", next/);
+  const developerPage = fs.readFileSync(path.join(pagesRoot, "developer-profile.html"), "utf8");
+  const developerScript = fs.readFileSync(path.join(root, "assets/js/developer-profile.js"), "utf8");
+  assert.match(developerPage, /developer-codeforces-history/);
+  assert.match(developerScript, /api\/contests\/codeforces/);
+  assert.match(developerScript, /rated-contest history/);
+  const siteScript = fs.readFileSync(path.join(root, "assets/js/site.js"), "utf8");
+  assert.match(siteScript, /function safePostAuthPath/);
+  assert.match(siteScript, /target.origin !== window.location.origin/);
+  assert.doesNotMatch(coachApi, /res\.status\(200\)\.json\(\{[^}]*apiKey/i);
+});
+
+test("verified community directory never exposes challenge storage fields", () => {
+  const source = fs.readFileSync(path.join(root, "api/community.js"), "utf8");
+  assert.match(source, /find\(\{ isPublic: true, githubVerifiedAt: \{ \$ne: null \} \}\)/);
+  assert.match(source, /select\("githubUsername displayName bio leetcodeUsername totalSolved sourceUpdatedAt updatedAt"\)/);
+  const publicPayload = source.slice(source.indexOf("function publicPayload"), source.indexOf("async function getGithubBio"));
+  assert.doesNotMatch(publicPayload, /githubVerifiedAt|verificationTokenHash|contestRating/);
+  assert.match(source, /githubVerifiedAt/);
+  const model = fs.readFileSync(path.join(root, "server/models/DeveloperProfile.js"), "utf8");
+  assert.match(model, /one_verified_github_identity/);
+  assert.match(model, /partialFilterExpression/);
+});

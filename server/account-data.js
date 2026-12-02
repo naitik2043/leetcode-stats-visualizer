@@ -7,6 +7,8 @@ const RevisionItem = require("./models/RevisionItem");
 const CodePaste = require("./models/CodePaste");
 const IntegrationTicket = require("./models/IntegrationTicket");
 const Roadmap = require("./models/Roadmap");
+const CompanyPack = require("./models/CompanyPack");
+const DeveloperProfile = require("./models/DeveloperProfile");
 
 const OWNED_COLLECTIONS = [
   { key: "snapshots", model: ProfileSnapshot },
@@ -14,7 +16,9 @@ const OWNED_COLLECTIONS = [
   { key: "revisions", model: RevisionItem },
   { key: "codeVaultItems", model: CodePaste },
   { key: "integrationTickets", model: IntegrationTicket },
-  { key: "roadmaps", model: Roadmap }
+  { key: "roadmaps", model: Roadmap },
+  { key: "companyPacks", model: CompanyPack },
+  { key: "developerProfiles", model: DeveloperProfile }
 ];
 
 async function deleteOwnedAccountData(userId) {

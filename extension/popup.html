@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeetMetric Quick Capture</title><style>
+body{width:300px;margin:0;padding:16px;background:#0b1020;color:#e8edf7;font:13px/1.5 system-ui,sans-serif}h1{margin:0 0 4px;font-size:17px}p{color:#9aa8c0;font-size:11px}label{display:block;margin:12px 0 5px;color:#9aa8c0;font-size:10px;letter-spacing:.6px}input,select{box-sizing:border-box;width:100%;padding:9px;border:1px solid #293751;border-radius:7px;background:#121c30;color:#e8edf7}button{width:100%;margin-top:12px;padding:10px;border:0;border-radius:7px;background:#75e1ba;color:#08111d;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}#status{min-height:28px;margin-top:9px;color:#9aa8c0;font-size:10px}a{color:#75e1ba;font-size:11px}
+</style></head><body>
+<h1>LeetMetric Quick Capture</h1><p>Capture a problem you are viewing on LeetCode and add it to your private revision queue.</p>
+<label for="title">PROBLEM TITLE</label><input id="title" maxlength="120" placeholder="Problem title">
+<label for="difficulty">DIFFICULTY</label><select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+<label for="url">CANONICAL PROBLEM URL</label><input id="url" readonly>
+<button id="capture" type="button">Add to LeetMetric →</button>
+<div id="status" role="status" aria-live="polite">Open a LeetCode problem page first.</div>
+<a href="https://leetmetric-sooty.vercel.app/dashboard.html" target="_blank" rel="noopener">Open LeetMetric dashboard ↗</a>
+<script src="popup.js"></script>
+</body></html>

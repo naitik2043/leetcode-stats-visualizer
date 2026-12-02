@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "LeetMetric — LeetCode Quick Capture",
+  "version": "1.0.0",
+  "description": "Send the current LeetCode problem to your private LeetMetric revision queue.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://leetcode.com/problems/*"],
+  "action": {
+    "default_title": "Save problem to LeetMetric",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://leetcode.com/problems/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
