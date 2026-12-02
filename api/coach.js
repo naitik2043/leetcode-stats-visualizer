@@ -29,8 +29,6 @@ module.exports = async function coachHandler(req, res) {
     if (!aiAuthToken || !process.env.AI_MODEL) {
       return json(res, 503, { error: "AI coaching is not configured. Deploy on Vercel with OIDC enabled, or set a server-side AI_API_KEY and AI_MODEL." });
     }
-      return json(res, 503, { error: "AI coaching is not configured. Set AI_API_KEY and AI_MODEL on the server; no key is required in the browser." });
-    }
 
     const question = boundedText(req.body && req.body.question, 1600);
     const code = boundedText(req.body && req.body.code, 5000);
